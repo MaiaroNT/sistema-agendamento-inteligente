@@ -17,6 +17,9 @@ class ScheduleController extends Controller
 {
     public function index(): void
     {
+        $viewMode = ($_GET['visualizacao'] ?? '5dias') === 'toda' ? 'toda' : '5dias';
+        $hasCustomDate = isset($_GET['data_inicio']) || isset($_GET['data_fim']);
+
         $filters = [
             'data_inicio' => nullable($_GET['data_inicio'] ?? ''),
             'data_fim' => nullable($_GET['data_fim'] ?? ''),
@@ -25,13 +28,20 @@ class ScheduleController extends Controller
             'status' => nullable($_GET['status'] ?? ''),
         ];
 
+        if ($viewMode === '5dias' && !$hasCustomDate) {
+            $filters['data_inicio'] = date('Y-m-d');
+            $filters['data_fim'] = date('Y-m-d', strtotime('+4 days'));
+        }
+
         $schedules = Schedule::all($filters);
 
         $this->view('schedules/index', [
             'title' => 'Agenda',
             'schedules' => $schedules,
+            'groupedSchedules' => $this->groupByDate($schedules),
             'summary' => $this->summary($schedules),
             'filters' => $filters,
+            'viewMode' => $viewMode,
             'doctors' => Doctor::active(),
             'specialties' => Specialty::active(),
         ]);
@@ -319,5 +329,35 @@ class ScheduleController extends Controller
         }
 
         return $summary;
+    }
+
+    private function groupByDate(array $schedules): array
+    {
+        $groups = [];
+
+        foreach ($schedules as $schedule) {
+            $date = $schedule['data_consulta'];
+
+            if (!isset($groups[$date])) {
+                $groups[$date] = [
+                    'date' => $date,
+                    'items' => [],
+                    'summary' => [
+                        'disponivel' => 0,
+                        'agendado' => 0,
+                        'cancelado' => 0,
+                        'concluido' => 0,
+                    ],
+                ];
+            }
+
+            $groups[$date]['items'][] = $schedule;
+
+            if (isset($groups[$date]['summary'][$schedule['status']])) {
+                $groups[$date]['summary'][$schedule['status']]++;
+            }
+        }
+
+        return $groups;
     }
 }

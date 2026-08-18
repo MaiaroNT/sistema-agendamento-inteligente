@@ -31,14 +31,18 @@ class Unit
 
     public static function create(array $data): void
     {
-        $sql = 'INSERT INTO unidades (nome, sala, endereco, status) VALUES (:nome, :sala, :endereco, :status)';
+        $sql = 'INSERT INTO unidades (nome, sala, endereco, bairro, cidade, telefone, status)
+                VALUES (:nome, :sala, :endereco, :bairro, :cidade, :telefone, :status)';
         Database::connection()->prepare($sql)->execute($data);
     }
 
     public static function update(int $id, array $data): void
     {
         $data['id'] = $id;
-        $sql = 'UPDATE unidades SET nome = :nome, sala = :sala, endereco = :endereco, status = :status WHERE id = :id';
+        $sql = 'UPDATE unidades
+                SET nome = :nome, sala = :sala, endereco = :endereco, bairro = :bairro,
+                    cidade = :cidade, telefone = :telefone, status = :status
+                WHERE id = :id';
         Database::connection()->prepare($sql)->execute($data);
     }
 

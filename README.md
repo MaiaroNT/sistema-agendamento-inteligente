@@ -38,7 +38,7 @@ Relacionamento muitos-para-muitos:
 
 - Administrador: gerencia todo o painel.
 - Atendente: opera pacientes, agenda, cancelamentos e fila, sem gerenciar usuarios.
-- Paciente/publico: consulta horarios, solicita agendamento, entra na fila e responde ofertas.
+- Paciente/publico: consulta horários, solicita agendamento, busca suas consultas por CPF, cancela pelo site, entra na fila e responde ofertas.
 
 ## Como executar no XAMPP
 
@@ -50,7 +50,7 @@ Relacionamento muitos-para-muitos:
 
 O arquivo `database/seed.sql` limpa as tabelas do projeto e cria um cenario pronto para apresentacao. Use apenas em ambiente de teste.
 
-Se voce importou o banco antes do modulo de agenda, execute tambem `database/update_reagendamento.sql` para permitir reagendar vagas canceladas.
+Se voce importou o banco antes dos modulos de reagendamento/cancelamento publico, execute tambem `database/update_reagendamento.sql`.
 
 Login inicial:
 
@@ -68,20 +68,22 @@ Use este roteiro para apresentar o diferencial do sistema de forma objetiva.
 
 1. Acesse o site publico em `/`.
 2. Clique em `Ver horarios` e mostre a consulta publica de vagas disponiveis.
-3. Abra `/login` e entre como administrador.
-4. Acesse `Agenda` e mostre os cards de resumo e a tabela de horarios.
-5. Clique em `Gerar horarios` e explique que o sistema cria a grade em lote por periodo, dias da semana e duracao.
-6. Volte para `Agenda` e marque uma consulta em um horario disponivel.
-7. Cancele uma consulta agendada para liberar uma vaga.
-8. Acesse `Fila de espera`.
-9. Selecione a vaga disponivel de Cardiologia do dia seguinte e clique em `Processar fila`.
-10. Mostre que o sistema escolhe o paciente compativel considerando preferencial, ordem de entrada, medico, especialidade, data e horario.
-11. Abra o link publico da oferta gerada.
-12. Clique em `Aceitar vaga` para demonstrar o agendamento automatico pela fila.
-13. Volte para `Agenda` e mostre a vaga agora como agendada.
-14. Acesse `Relatorios > Consultas` e mostre os totais por status.
-15. Acesse `Relatorios > Fila de espera` e mostre ofertas aceitas, recusadas e expiradas.
-16. Clique em `Exportar CSV` em um dos relatorios.
+3. Solicite um agendamento e mostre a página `Minhas consultas`, com busca por CPF.
+4. Cancele a consulta pelo site público e explique que a vaga volta para a agenda.
+5. Abra `/login` e entre como administrador.
+6. Acesse `Agenda` e mostre os cards de resumo e a tabela de horarios.
+7. Clique em `Gerar horarios` e explique que o sistema cria a grade em lote por periodo, dias da semana e duracao.
+8. Volte para `Agenda` e marque uma consulta em um horario disponivel.
+9. Cancele uma consulta agendada para liberar uma vaga.
+10. Acesse `Fila de espera`.
+11. Selecione a vaga disponivel de Cardiologia do dia seguinte e clique em `Processar fila`.
+12. Mostre que o sistema escolhe o paciente compativel considerando preferencial, ordem de entrada, medico, especialidade, data e horario.
+13. Abra o link publico da oferta gerada.
+14. Clique em `Aceitar vaga` para demonstrar o agendamento automatico pela fila.
+15. Volte para `Agenda` e mostre a vaga agora como agendada.
+16. Acesse `Relatorios > Consultas` e mostre os totais por status.
+17. Acesse `Relatorios > Fila de espera` e mostre ofertas aceitas, recusadas e expiradas.
+18. Clique em `Exportar CSV` em um dos relatorios.
 
 ## Cenario pronto no seed
 
@@ -116,6 +118,7 @@ O `seed.sql` cria:
 - Solicitacao publica de agendamento em vaga disponivel.
 - Pagina publica para paciente entrar na fila de espera.
 - Pagina publica para aceitar ou recusar uma oferta de vaga.
+- Página pública `Minhas consultas` para paciente consultar e cancelar agendamento por CPF.
 - Relatorio de consultas por periodo, medico, especialidade e status.
 - Relatorio de fila de espera com aguardando, ofertas aceitas, recusadas e expiradas.
 - Exportacao CSV dos relatorios filtrados.
@@ -126,9 +129,10 @@ O `seed.sql` cria:
 - Bloqueio de nova oferta enquanto ja houver oferta pendente para a mesma vaga.
 - Reaproveitamento de paciente existente no fluxo publico quando CPF, e-mail ou telefone ja estiver cadastrado.
 - Permissoes alinhadas aos perfis: atendente opera pacientes, agenda e fila; administrador gerencia cadastros estruturais, usuarios e relatorios.
+- Cancelamento público de consulta por CPF, sem login de paciente.
 
 ## Proximas etapas recomendadas
 
 - Adicionar logs de acoes importantes do sistema.
 - Adicionar mascaras de CPF e telefone nos formularios.
-- Criar tela publica de consulta de status por telefone ou e-mail.
+- Simular envio de notificacao por e-mail exibindo historico de mensagens no painel.

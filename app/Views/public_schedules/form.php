@@ -4,20 +4,35 @@
             <div class="col-xl-4">
                 <div class="card">
                     <div class="card-header bg-white">
-                        <strong>Horario escolhido</strong>
+                        <strong>Horário escolhido</strong>
                     </div>
                     <div class="card-body">
                         <dl class="mb-0">
                             <dt>Data</dt>
                             <dd><?= e(date('d/m/Y', strtotime($schedule['data_consulta']))) ?></dd>
-                            <dt>Horario</dt>
+                            <dt>Horário</dt>
                             <dd><?= e(substr($schedule['hora_inicio'], 0, 5)) ?> - <?= e(substr($schedule['hora_fim'], 0, 5)) ?></dd>
-                            <dt>Medico</dt>
+                            <dt>Médico</dt>
                             <dd><?= e($schedule['medico']) ?></dd>
                             <dt>Especialidade</dt>
                             <dd><?= e($schedule['especialidade']) ?></dd>
                             <dt>Unidade</dt>
-                            <dd class="mb-0"><?= e($schedule['unidade']) ?></dd>
+                            <dd>
+                                <?= e($schedule['unidade']) ?>
+                                <?php if (!empty($schedule['sala'])): ?>
+                                    <span class="d-block text-muted"><?= e($schedule['sala']) ?></span>
+                                <?php endif; ?>
+                            </dd>
+                            <dt>Endereço</dt>
+                            <dd>
+                                <?= e($schedule['endereco'] ?? '-') ?>
+                                <?php if (!empty($schedule['bairro']) || !empty($schedule['cidade'])): ?>
+                                    <span class="d-block text-muted"><?= e(trim(($schedule['bairro'] ?? '') . ((!empty($schedule['bairro']) && !empty($schedule['cidade'])) ? ' - ' : '') . ($schedule['cidade'] ?? ''))) ?></span>
+                                <?php endif; ?>
+                                <?php if (!empty($schedule['unidade_telefone'])): ?>
+                                    <span class="d-block text-muted">Telefone: <?= e($schedule['unidade_telefone']) ?></span>
+                                <?php endif; ?>
+                            </dd>
                         </dl>
                     </div>
                 </div>
@@ -41,7 +56,7 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="cpf">CPF</label>
-                                <input class="form-control" id="cpf" name="cpf" value="<?= e(old('cpf')) ?>">
+                                <input class="form-control" id="cpf" name="cpf" value="<?= e(old('cpf')) ?>" required>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="telefone">Telefone</label>

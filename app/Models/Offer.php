@@ -126,9 +126,10 @@ class Offer
     public static function find(int $id): array
     {
         $statement = Database::connection()->prepare("
-            SELECT o.*, p.nome AS paciente, p.telefone, p.email,
+            SELECT o.*, p.nome AS paciente, p.cpf, p.telefone, p.email, a.token_cancelamento,
                 e.nome AS especialidade, ag.data_consulta, ag.hora_inicio, ag.hora_fim,
-                m.nome AS medico, u.nome AS unidade
+                m.nome AS medico, u.nome AS unidade, u.sala, u.endereco, u.bairro, u.cidade,
+                u.telefone AS unidade_telefone
             FROM ofertas_vaga o
             INNER JOIN fila_espera f ON f.id = o.fila_espera_id
             INNER JOIN pacientes p ON p.id = f.paciente_id
@@ -136,6 +137,9 @@ class Offer
             INNER JOIN agendas ag ON ag.id = o.agenda_id
             INNER JOIN medicos m ON m.id = ag.medico_id
             INNER JOIN unidades u ON u.id = ag.unidade_id
+            LEFT JOIN agendamentos a ON a.agenda_id = ag.id
+                AND a.paciente_id = p.id
+                AND a.status = 'agendado'
             WHERE o.id = :id
             LIMIT 1
         ");
@@ -149,9 +153,10 @@ class Offer
         self::expirePending();
 
         $statement = Database::connection()->prepare("
-            SELECT o.*, p.nome AS paciente, p.telefone, p.email,
+            SELECT o.*, p.nome AS paciente, p.cpf, p.telefone, p.email, a.token_cancelamento,
                 e.nome AS especialidade, ag.data_consulta, ag.hora_inicio, ag.hora_fim,
-                m.nome AS medico, u.nome AS unidade
+                m.nome AS medico, u.nome AS unidade, u.sala, u.endereco, u.bairro, u.cidade,
+                u.telefone AS unidade_telefone
             FROM ofertas_vaga o
             INNER JOIN fila_espera f ON f.id = o.fila_espera_id
             INNER JOIN pacientes p ON p.id = f.paciente_id
@@ -159,6 +164,9 @@ class Offer
             INNER JOIN agendas ag ON ag.id = o.agenda_id
             INNER JOIN medicos m ON m.id = ag.medico_id
             INNER JOIN unidades u ON u.id = ag.unidade_id
+            LEFT JOIN agendamentos a ON a.agenda_id = ag.id
+                AND a.paciente_id = p.id
+                AND a.status = 'agendado'
             WHERE o.token = :token
             LIMIT 1
         ");
@@ -199,16 +207,20 @@ class Offer
                 throw new RuntimeException('A vaga ja nao esta disponivel.');
             }
 
+            $cancellationToken = bin2hex(random_bytes(32));
+
             $pdo->prepare("
-                INSERT INTO agendamentos (agenda_id, paciente_id, usuario_id, origem, status, observacoes)
-                VALUES (:agenda_id, :paciente_id, NULL, 'fila', 'agendado', :observacoes)
+                INSERT INTO agendamentos (agenda_id, paciente_id, usuario_id, origem, status, observacoes, token_cancelamento)
+                VALUES (:agenda_id, :paciente_id, NULL, 'fila', 'agendado', :observacoes, :token_cancelamento)
             ")->execute([
                 'agenda_id' => $offer['agenda_id'],
                 'paciente_id' => $offer['paciente_id'],
                 'observacoes' => 'Agendamento confirmado por oferta da fila de espera.',
+                'token_cancelamento' => $cancellationToken,
             ]);
 
             $pdo->prepare("UPDATE agendas SET status = 'agendado' WHERE id = :id")->execute(['id' => $offer['agenda_id']]);
+
             $pdo->prepare("UPDATE ofertas_vaga SET status = 'aceita', respondida_em = NOW() WHERE id = :id")->execute(['id' => $offer['id']]);
             $pdo->prepare("UPDATE fila_espera SET status = 'agendado' WHERE id = :id")->execute(['id' => $offer['fila_espera_id']]);
 

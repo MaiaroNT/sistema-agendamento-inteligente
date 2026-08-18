@@ -6,7 +6,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h1 class="h3 mb-1">Unidades</h1>
-                    <p class="text-muted mb-0">Salas ou locais de atendimento usados na agenda.</p>
+                    <p class="text-muted mb-0">Clínicas, consultórios e locais de atendimento usados na agenda.</p>
                 </div>
                 <a class="btn btn-primary" href="<?= e(url('unidades/novo')) ?>">Nova unidade</a>
             </div>
@@ -16,11 +16,11 @@
                     <table class="table align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Nome</th>
-                                <th>Sala</th>
-                                <th>Endereco</th>
+                                <th>Clínica/unidade</th>
+                                <th>Endereço</th>
+                                <th>Contato</th>
                                 <th>Status</th>
-                                <th class="text-end">Acoes</th>
+                                <th class="text-end">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -29,9 +29,17 @@
                             <?php endif; ?>
                             <?php foreach ($units as $unit): ?>
                                 <tr>
-                                    <td><?= e($unit['nome']) ?></td>
-                                    <td><?= e($unit['sala'] ?? '-') ?></td>
-                                    <td><?= e($unit['endereco'] ?? '-') ?></td>
+                                    <td>
+                                        <div class="fw-semibold"><?= e($unit['nome']) ?></div>
+                                        <span class="text-muted small"><?= e($unit['sala'] ?? 'Sem sala informada') ?></span>
+                                    </td>
+                                    <td>
+                                        <div><?= e($unit['endereco'] ?? '-') ?></div>
+                                        <span class="text-muted small">
+                                            <?= e(trim(($unit['bairro'] ?? '') . (($unit['bairro'] ?? '') && ($unit['cidade'] ?? '') ? ' - ' : '') . ($unit['cidade'] ?? '')) ?: '-') ?>
+                                        </span>
+                                    </td>
+                                    <td><?= e($unit['telefone'] ?? '-') ?></td>
                                     <td><span class="badge text-bg-secondary"><?= e($unit['status']) ?></span></td>
                                     <td class="text-end">
                                         <a class="btn btn-sm btn-outline-primary" href="<?= e(url('unidades/editar?id=' . $unit['id'])) ?>">Editar</a>

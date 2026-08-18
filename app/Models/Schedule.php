@@ -10,6 +10,7 @@ class Schedule
     {
         $sql = "
             SELECT ag.*, m.nome AS medico, e.nome AS especialidade, u.nome AS unidade,
+                u.sala, u.endereco, u.bairro, u.cidade, u.telefone AS unidade_telefone,
                 p.nome AS paciente, a.id AS agendamento_id, a.status AS agendamento_status
             FROM agendas ag
             INNER JOIN medicos m ON m.id = ag.medico_id
@@ -67,7 +68,8 @@ class Schedule
     public static function findDetailed(int $id): ?array
     {
         $sql = "
-            SELECT ag.*, m.nome AS medico, e.nome AS especialidade, u.nome AS unidade
+            SELECT ag.*, m.nome AS medico, e.nome AS especialidade, u.nome AS unidade,
+                u.sala, u.endereco, u.bairro, u.cidade, u.telefone AS unidade_telefone
             FROM agendas ag
             INNER JOIN medicos m ON m.id = ag.medico_id
             INNER JOIN especialidades e ON e.id = ag.especialidade_id
@@ -88,7 +90,8 @@ class Schedule
         Offer::expirePending();
 
         $sql = "
-            SELECT ag.*, m.nome AS medico, e.nome AS especialidade, u.nome AS unidade
+            SELECT ag.*, m.nome AS medico, e.nome AS especialidade, u.nome AS unidade,
+                u.sala, u.endereco, u.bairro, u.cidade, u.telefone AS unidade_telefone
             FROM agendas ag
             INNER JOIN medicos m ON m.id = ag.medico_id
             INNER JOIN especialidades e ON e.id = ag.especialidade_id
@@ -110,7 +113,8 @@ class Schedule
         Offer::expirePending();
 
         $sql = "
-            SELECT ag.*, m.nome AS medico, e.nome AS especialidade, u.nome AS unidade, u.sala
+            SELECT ag.*, m.nome AS medico, e.nome AS especialidade, u.nome AS unidade,
+                u.sala, u.endereco, u.bairro, u.cidade, u.telefone AS unidade_telefone
             FROM agendas ag
             INNER JOIN medicos m ON m.id = ag.medico_id
             INNER JOIN especialidades e ON e.id = ag.especialidade_id

@@ -2,10 +2,13 @@
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-                <h1 class="h3 mb-1">Horarios Disponiveis</h1>
+                <h1 class="h3 mb-1">Horários disponíveis</h1>
                 <p class="text-muted mb-0">Consulte vagas livres e solicite seu agendamento.</p>
             </div>
-            <a class="btn btn-outline-primary" href="<?= e(url('entrar-fila')) ?>">Entrar na fila</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-primary" href="<?= e(url('minhas-consultas')) ?>">Minhas consultas</a>
+                <a class="btn btn-primary" href="<?= e(url('entrar-fila')) ?>">Entrar na fila</a>
+            </div>
         </div>
 
         <form class="card mb-4" method="get" action="<?= e(url('horarios')) ?>">
@@ -27,7 +30,7 @@
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" for="medico_id">Medico</label>
+                        <label class="form-label" for="medico_id">Médico</label>
                         <select class="form-select" id="medico_id" name="medico_id" data-doctor-select>
                             <option value="">Todos</option>
                             <?php foreach ($doctors as $doctor): ?>
@@ -50,7 +53,7 @@
                     <div class="card">
                         <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
                             <div>
-                                <h2 class="h5 mb-1">Nenhum horario encontrado</h2>
+                    <h2 class="h5 mb-1">Nenhum horário encontrado</h2>
                                 <p class="text-muted mb-0">Voce pode entrar na fila de espera para ser chamado quando surgir uma vaga compativel.</p>
                             </div>
                             <a class="btn btn-primary" href="<?= e(url('entrar-fila')) ?>">Entrar na fila</a>
@@ -74,10 +77,18 @@
                             <dl class="row small mb-0">
                                 <dt class="col-5">Data</dt>
                                 <dd class="col-7"><?= e(date('d/m/Y', strtotime($schedule['data_consulta']))) ?></dd>
-                                <dt class="col-5">Horario</dt>
+                                <dt class="col-5">Horário</dt>
                                 <dd class="col-7"><?= e(substr($schedule['hora_inicio'], 0, 5)) ?> - <?= e(substr($schedule['hora_fim'], 0, 5)) ?></dd>
                                 <dt class="col-5">Unidade</dt>
-                                <dd class="col-7"><?= e($schedule['unidade']) ?></dd>
+                                <dd class="col-7">
+                                    <?= e($schedule['unidade']) ?>
+                                    <?php if (!empty($schedule['endereco'])): ?>
+                                        <span class="d-block text-muted"><?= e($schedule['endereco']) ?></span>
+                                    <?php endif; ?>
+                                    <?php if (!empty($schedule['bairro']) || !empty($schedule['cidade'])): ?>
+                                        <span class="d-block text-muted"><?= e(trim(($schedule['bairro'] ?? '') . ((!empty($schedule['bairro']) && !empty($schedule['cidade'])) ? ' - ' : '') . ($schedule['cidade'] ?? ''))) ?></span>
+                                    <?php endif; ?>
+                                </dd>
                                 <dt class="col-5">Sala</dt>
                                 <dd class="col-7"><?= e($schedule['sala'] ?? '-') ?></dd>
                             </dl>

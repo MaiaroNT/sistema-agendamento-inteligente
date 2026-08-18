@@ -94,6 +94,9 @@ class UnitController extends Controller
             'nome' => trim($_POST['nome'] ?? ''),
             'sala' => nullable($_POST['sala'] ?? ''),
             'endereco' => nullable($_POST['endereco'] ?? ''),
+            'bairro' => nullable($_POST['bairro'] ?? ''),
+            'cidade' => nullable($_POST['cidade'] ?? ''),
+            'telefone' => nullable($_POST['telefone'] ?? ''),
             'status' => $_POST['status'] ?? 'ativo',
         ];
     }

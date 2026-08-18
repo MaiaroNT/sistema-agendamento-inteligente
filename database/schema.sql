@@ -64,6 +64,9 @@ CREATE TABLE unidades (
     nome VARCHAR(120) NOT NULL,
     sala VARCHAR(50) NULL,
     endereco VARCHAR(180) NULL,
+    bairro VARCHAR(100) NULL,
+    cidade VARCHAR(100) NULL,
+    telefone VARCHAR(20) NULL,
     status ENUM('ativo', 'inativo') NOT NULL DEFAULT 'ativo',
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -94,6 +97,7 @@ CREATE TABLE agendamentos (
     observacoes TEXT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     cancelado_em DATETIME NULL,
+    token_cancelamento VARCHAR(80) NULL UNIQUE,
     CONSTRAINT fk_agendamentos_agenda FOREIGN KEY (agenda_id) REFERENCES agendas(id),
     CONSTRAINT fk_agendamentos_paciente FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
     CONSTRAINT fk_agendamentos_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id),

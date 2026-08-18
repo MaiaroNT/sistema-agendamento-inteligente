@@ -58,10 +58,10 @@ INSERT INTO medico_especialidade (medico_id, especialidade_id) VALUES
 (3, 2),
 (3, 4);
 
-INSERT INTO unidades (id, nome, sala, endereco) VALUES
-(1, 'Unidade Centro', 'Sala 101', 'Rua Principal, 100'),
-(2, 'Unidade Norte', 'Sala 12', 'Avenida Norte, 500'),
-(3, 'Unidade Sul', 'Sala 7', 'Rua das Flores, 250');
+INSERT INTO unidades (id, nome, sala, endereco, bairro, cidade, telefone) VALUES
+(1, 'Clínica FilaClin Centro', 'Sala 101', 'Rua Principal, 100', 'Centro', 'Maringá', '(44) 3000-1000'),
+(2, 'Clínica FilaClin Norte', 'Sala 12', 'Avenida Norte, 500', 'Zona Norte', 'Maringá', '(44) 3000-2000'),
+(3, 'Clínica FilaClin Sul', 'Sala 7', 'Rua das Flores, 250', 'Zona Sul', 'Maringá', '(44) 3000-3000');
 
 INSERT INTO agendas (id, medico_id, especialidade_id, unidade_id, data_consulta, hora_inicio, hora_fim, status) VALUES
 (1, 1, 1, 1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '09:00:00', '09:30:00', 'agendado'),
@@ -76,13 +76,13 @@ INSERT INTO agendas (id, medico_id, especialidade_id, unidade_id, data_consulta,
 (10, 2, 3, 2, DATE_SUB(CURDATE(), INTERVAL 1 DAY), '16:00:00', '16:30:00', 'concluido'),
 (11, 3, 4, 3, DATE_SUB(CURDATE(), INTERVAL 2 DAY), '08:30:00', '09:00:00', 'cancelado');
 
-INSERT INTO agendamentos (agenda_id, paciente_id, usuario_id, origem, status, observacoes, cancelado_em) VALUES
-(1, 1, 1, 'painel', 'agendado', 'Consulta inicial para demonstracao.', NULL),
-(4, 4, 2, 'painel', 'agendado', 'Consulta dermatologica agendada pela atendente.', NULL),
-(6, 4, NULL, 'fila', 'agendado', 'Agendamento confirmado por oferta da fila de espera.', NULL),
-(9, 2, 1, 'painel', 'concluido', 'Consulta concluida para demonstracao de relatorio.', NULL),
-(10, 3, 2, 'painel', 'faltou', 'Paciente nao compareceu.', NULL),
-(11, 6, 2, 'painel', 'cancelado', 'Cancelamento usado para demonstracao de historico.', NOW());
+INSERT INTO agendamentos (agenda_id, paciente_id, usuario_id, origem, status, observacoes, cancelado_em, token_cancelamento) VALUES
+(1, 1, 1, 'painel', 'agendado', 'Consulta inicial para demonstracao.', NULL, 'cancelamento-demo-maria'),
+(4, 4, 2, 'painel', 'agendado', 'Consulta dermatologica agendada pela atendente.', NULL, 'cancelamento-demo-fernanda'),
+(6, 4, NULL, 'fila', 'agendado', 'Agendamento confirmado por oferta da fila de espera.', NULL, 'cancelamento-demo-carla-fila'),
+(9, 2, 1, 'painel', 'concluido', 'Consulta concluida para demonstracao de relatorio.', NULL, NULL),
+(10, 3, 2, 'painel', 'faltou', 'Paciente nao compareceu.', NULL, NULL),
+(11, 6, 2, 'painel', 'cancelado', 'Cancelamento usado para demonstracao de historico.', NOW(), NULL);
 
 INSERT INTO fila_espera (id, paciente_id, especialidade_id, medico_id, data_desejada, hora_inicio, hora_fim, aceita_outro_medico, status, prioridade_manual) VALUES
 (1, 5, 1, 1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '08:00:00', '12:00:00', 1, 'aguardando', 0),

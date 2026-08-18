@@ -17,24 +17,23 @@
             </button>
             <div class="collapse navbar-collapse" id="mainNavbar">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="<?= e(url('/')) ?>">Site publico</a></li>
-                    <li class="nav-item"><a class="nav-link" href="<?= e(url('horarios')) ?>">Horarios</a></li>
-                    <li class="nav-item"><a class="nav-link" href="<?= e(url('entrar-fila')) ?>">Fila publica</a></li>
-                    <li class="nav-item"><a class="nav-link" href="<?= e(url('painel')) ?>">Painel</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= e(url('horarios')) ?>">Marcar horário</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= e(url('minhas-consultas')) ?>">Minhas consultas</a></li>
                     <?php if (Auth::check()): ?>
+                        <li class="nav-item d-lg-none"><a class="nav-link" href="<?= e(url('painel')) ?>">Painel administrativo</a></li>
                         <li class="nav-item d-lg-none"><a class="nav-link" href="<?= e(url('pacientes')) ?>">Pacientes</a></li>
                         <li class="nav-item d-lg-none"><a class="nav-link" href="<?= e(url('agenda')) ?>">Agenda</a></li>
                         <li class="nav-item d-lg-none"><a class="nav-link" href="<?= e(url('fila-espera')) ?>">Fila de espera</a></li>
                         <?php if ((Auth::user()['perfil'] ?? '') === 'administrador'): ?>
-                            <li class="nav-item d-lg-none"><a class="nav-link" href="<?= e(url('medicos')) ?>">Medicos</a></li>
-                            <li class="nav-item d-lg-none"><a class="nav-link" href="<?= e(url('relatorios/consultas')) ?>">Relatorios</a></li>
-                            <li class="nav-item d-lg-none"><a class="nav-link" href="<?= e(url('usuarios')) ?>">Usuarios</a></li>
+                            <li class="nav-item d-lg-none"><a class="nav-link" href="<?= e(url('medicos')) ?>">Médicos</a></li>
+                            <li class="nav-item d-lg-none"><a class="nav-link" href="<?= e(url('relatorios/consultas')) ?>">Relatórios</a></li>
+                            <li class="nav-item d-lg-none"><a class="nav-link" href="<?= e(url('usuarios')) ?>">Usuários</a></li>
                         <?php endif; ?>
                     <?php endif; ?>
                 </ul>
                 <?php if (Auth::check()): ?>
                     <div class="d-flex align-items-center gap-3">
-                        <span class="small text-muted"><?= e(Auth::user()['nome']) ?> · <?= e(Auth::user()['perfil']) ?></span>
+                        <span class="small text-muted"><?= e(Auth::user()['nome']) ?> - <?= e(Auth::user()['perfil']) ?></span>
                         <form method="post" action="<?= e(url('logout')) ?>">
                             <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
                             <button class="btn btn-outline-secondary btn-sm" type="submit">Sair</button>
