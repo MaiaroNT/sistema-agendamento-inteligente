@@ -49,7 +49,7 @@
                                         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                             <h2 class="h5 mb-0"><?= e($appointment['especialidade']) ?></h2>
                                             <span class="badge <?= e(status_badge_class($appointment['agendamento_status'])) ?>">
-                                                <?= e($appointment['agendamento_status']) ?>
+                                                <?= e(status_label($appointment['agendamento_status'])) ?>
                                             </span>
                                         </div>
                                         <p class="text-muted mb-2">

@@ -6,6 +6,7 @@ use App\Core\Controller;
 use App\Models\Doctor;
 use App\Models\Report;
 use App\Models\Specialty;
+use App\Models\SystemLog;
 
 class ReportController extends Controller
 {
@@ -78,7 +79,7 @@ class ReportController extends Controller
 
             foreach ($offers as $offer) {
                 $rows[] = [
-                    ($offer['tipo'] ?? 'fila_espera') === 'antecipacao' ? 'Oferta de antecipação' : 'Oferta da fila',
+                    offer_type_label($offer['tipo'] ?? 'fila_espera'),
                     $offer['paciente'],
                     $offer['especialidade'],
                     $offer['medico'],
@@ -99,6 +100,37 @@ class ReportController extends Controller
             'summary' => Report::waitlistSummary($filters),
             'items' => $items,
             'offers' => $offers,
+        ]);
+    }
+
+    public function logs(): void
+    {
+        $filters = [
+            'data_inicio' => nullable($_GET['data_inicio'] ?? ''),
+            'data_fim' => nullable($_GET['data_fim'] ?? ''),
+            'acao' => nullable($_GET['acao'] ?? ''),
+        ];
+
+        $logs = SystemLog::latest($filters);
+
+        if (($_GET['export'] ?? '') === 'csv') {
+            $this->csv('relatorio_logs_sistema.csv', [
+                ['Data', 'Usuário', 'Perfil', 'Ação', 'Descrição'],
+                ...array_map(fn (array $log): array => [
+                    date('d/m/Y H:i', strtotime($log['criado_em'])),
+                    $log['usuario'] ?? 'Sistema/Público',
+                    $log['perfil'] ?? '-',
+                    $log['acao'],
+                    $log['descricao'] ?? '',
+                ], $logs),
+            ]);
+        }
+
+        $this->view('reports/logs', [
+            'title' => 'Logs do Sistema',
+            'filters' => $filters,
+            'actions' => SystemLog::actions(),
+            'logs' => $logs,
         ]);
     }
 

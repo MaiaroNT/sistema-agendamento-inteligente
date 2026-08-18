@@ -35,7 +35,7 @@
                                     </td>
                                     <td><?= e($doctor['crm']) ?></td>
                                     <td><?= e($doctor['especialidades'] ?? '-') ?></td>
-                                    <td><span class="badge text-bg-secondary"><?= e($doctor['status']) ?></span></td>
+                                    <td><span class="badge <?= e(status_badge_class($doctor['status'])) ?>"><?= e(status_label($doctor['status'])) ?></span></td>
                                     <td class="text-end">
                                         <a class="btn btn-sm btn-outline-primary" href="<?= e(url('medicos/editar?id=' . $doctor['id'])) ?>">Editar</a>
                                         <form class="d-inline" method="post" action="<?= e(url('medicos/excluir')) ?>" onsubmit="return confirm('Excluir este médico?')">

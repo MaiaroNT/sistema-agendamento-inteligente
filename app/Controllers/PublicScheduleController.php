@@ -8,6 +8,7 @@ use App\Models\Doctor;
 use App\Models\Offer;
 use App\Models\Schedule;
 use App\Models\Specialty;
+use App\Models\SystemLog;
 use App\Models\Unit;
 use RuntimeException;
 use Throwable;
@@ -81,6 +82,7 @@ class PublicScheduleController extends Controller
             );
 
             unset($_SESSION['_old']);
+            SystemLog::record(null, 'agendamento_publico', 'Paciente solicitou agendamento pelo site para a agenda #' . $scheduleId . '.');
             flash('success', 'Agendamento confirmado. Use seu CPF para consultar ou cancelar a consulta pelo site.');
             redirect('minhas-consultas?cpf=' . urlencode((string) $patientData['cpf']));
         } catch (Throwable $exception) {
@@ -113,6 +115,7 @@ class PublicScheduleController extends Controller
 
             $scheduleId = Appointment::cancelByCpf((int) ($_POST['agendamento_id'] ?? 0), $cpf);
             $this->processReleasedSchedule($scheduleId);
+            SystemLog::record(null, 'cancelamento_publico', 'Paciente cancelou consulta pelo CPF na agenda #' . $scheduleId . '.');
             flash('success', 'Consulta cancelada com sucesso. A vaga foi liberada e a clínica foi notificada para chamar o próximo paciente.');
         } catch (Throwable $exception) {
             flash('error', $exception->getMessage() ?: 'Não foi possível cancelar a consulta.');
@@ -140,6 +143,7 @@ class PublicScheduleController extends Controller
         try {
             $scheduleId = Appointment::cancelByToken($token);
             $this->processReleasedSchedule($scheduleId);
+            SystemLog::record(null, 'cancelamento_publico', 'Paciente cancelou consulta pelo link na agenda #' . $scheduleId . '.');
             flash('success', 'Consulta cancelada com sucesso. A vaga foi liberada e a clínica foi notificada para chamar o próximo paciente.');
         } catch (Throwable $exception) {
             flash('error', $exception->getMessage() ?: 'Não foi possível cancelar a consulta.');
@@ -198,7 +202,9 @@ class PublicScheduleController extends Controller
     private function processReleasedSchedule(int $scheduleId): void
     {
         try {
-            Offer::processSchedule($scheduleId);
+            $offer = Offer::processSchedule($scheduleId);
+            $type = strtolower(offer_type_label($offer['tipo'] ?? 'fila_espera'));
+            SystemLog::record(null, 'fila_chamada_automatica', 'Cancelamento público acionou oferta de ' . $type . ' para ' . $offer['paciente'] . ' na agenda #' . $scheduleId . '.');
         } catch (Throwable) {
             // A equipe acompanha pelo painel quando não há paciente compatível.
         }

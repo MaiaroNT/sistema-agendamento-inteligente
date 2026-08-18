@@ -147,4 +147,35 @@ document.addEventListener('DOMContentLoaded', () => {
         checkbox.addEventListener('change', updatePreferenceReason);
         updatePreferenceReason();
     });
+
+    let countdownReloadScheduled = false;
+
+    document.querySelectorAll('[data-countdown-seconds]').forEach((element) => {
+        let secondsLeft = Number.parseInt(element.dataset.countdownSeconds || '0', 10);
+
+        const renderCountdown = () => {
+            if (secondsLeft <= 0) {
+                element.textContent = 'Expirando';
+
+                if (!countdownReloadScheduled) {
+                    countdownReloadScheduled = true;
+                    window.setTimeout(() => window.location.reload(), 2500);
+                }
+
+                return;
+            }
+
+            if (secondsLeft < 60) {
+                element.textContent = 'menos de 1 min';
+            } else {
+                const minutes = Math.ceil(secondsLeft / 60);
+                element.textContent = `${minutes} min restantes`;
+            }
+
+            secondsLeft -= 1;
+        };
+
+        renderCountdown();
+        window.setInterval(renderCountdown, 1000);
+    });
 });

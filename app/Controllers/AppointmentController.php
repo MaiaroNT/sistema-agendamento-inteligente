@@ -8,6 +8,7 @@ use App\Models\Appointment;
 use App\Models\Offer;
 use App\Models\Patient;
 use App\Models\Schedule;
+use App\Models\SystemLog;
 use Throwable;
 
 class AppointmentController extends Controller
@@ -52,6 +53,7 @@ class AppointmentController extends Controller
             );
 
             flash('success', 'Consulta agendada com sucesso.');
+            SystemLog::record((int) (Auth::user()['id'] ?? 0), 'agendamento_criado', 'Consulta criada pela equipe para a agenda #' . $scheduleId . '.');
         } catch (Throwable) {
             flash('error', 'Não foi possível marcar a consulta. Verifique se a vaga ainda está disponível.');
         }
@@ -69,7 +71,8 @@ class AppointmentController extends Controller
 
             try {
                 $offer = Offer::processSchedule($scheduleId);
-                $type = ($offer['tipo'] ?? 'fila_espera') === 'antecipacao' ? 'antecipacao' : 'fila de espera';
+                $type = strtolower(offer_type_label($offer['tipo'] ?? 'fila_espera'));
+                SystemLog::record((int) (Auth::user()['id'] ?? 0), 'fila_chamada_automatica', 'Cancelamento acionou oferta de ' . $type . ' para ' . $offer['paciente'] . ' na agenda #' . $scheduleId . '.');
                 $message .= ' O sistema chamou ' . $offer['paciente'] . ' por ' . $type . '. Link: ' . url('oferta?token=' . $offer['token']);
                 $message .= ' Aguardando resposta até ' . date('d/m/Y H:i', strtotime($offer['expira_em'])) . '.';
             } catch (Throwable) {
@@ -77,6 +80,7 @@ class AppointmentController extends Controller
             }
 
             flash('success', $message);
+            SystemLog::record((int) (Auth::user()['id'] ?? 0), 'consulta_cancelada', 'Consulta cancelada pela equipe na agenda #' . $scheduleId . '.');
         } catch (Throwable) {
             flash('error', 'Não foi possível cancelar a consulta.');
         }
@@ -101,6 +105,7 @@ class AppointmentController extends Controller
         try {
             Appointment::finishBySchedule((int) ($_POST['agenda_id'] ?? 0), $status);
             flash('success', $successMessage);
+            SystemLog::record((int) (Auth::user()['id'] ?? 0), 'consulta_' . $status, 'Consulta atualizada para ' . $status . ' na agenda #' . (int) ($_POST['agenda_id'] ?? 0) . '.');
         } catch (Throwable $exception) {
             flash('error', $exception->getMessage() ?: 'Não foi possível atualizar a consulta.');
         }

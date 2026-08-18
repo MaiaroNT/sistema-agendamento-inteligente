@@ -11,16 +11,83 @@
                 <a class="btn btn-primary" href="<?= e(url('fila-espera/novo')) ?>">Nova entrada</a>
             </div>
 
+            <div class="queue-summary mb-4">
+                <div class="queue-summary-card">
+                    <span>Pendentes</span>
+                    <strong><?= e($offerSummary['pendente'] ?? 0) ?></strong>
+                </div>
+                <div class="queue-summary-card">
+                    <span>Aceitas</span>
+                    <strong><?= e($offerSummary['aceita'] ?? 0) ?></strong>
+                </div>
+                <div class="queue-summary-card">
+                    <span>Recusadas</span>
+                    <strong><?= e($offerSummary['recusada'] ?? 0) ?></strong>
+                </div>
+                <div class="queue-summary-card">
+                    <span>Expiradas</span>
+                    <strong><?= e($offerSummary['expirada'] ?? 0) ?></strong>
+                </div>
+            </div>
+
+            <?php if (!empty($pendingOffers)): ?>
+                <div class="card border-warning mb-4">
+                    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <strong>Chamadas em andamento</strong>
+                            <div class="text-muted small">Enquanto o prazo estiver ativo, a mesma vaga não chama outro paciente.</div>
+                        </div>
+                        <a class="btn btn-sm btn-outline-secondary" href="<?= e(url('fila-espera')) ?>">Atualizar</a>
+                    </div>
+                    <div class="queue-call-list">
+                        <?php foreach ($pendingOffers as $offer): ?>
+                            <?php $secondsLeft = (int) ($offer['segundos_restantes'] ?? 0); ?>
+                            <article class="queue-call-item">
+                                <div>
+                                    <span class="badge text-bg-warning mb-2">Aguardando resposta</span>
+                                    <h2 class="h6 mb-1"><?= e($offer['paciente']) ?></h2>
+                                    <p class="text-muted small mb-0"><?= e($offer['telefone'] ?: $offer['email'] ?: 'Contato não informado') ?></p>
+                                </div>
+                                <div>
+                                    <span class="text-muted small d-block">Vaga ofertada</span>
+                                    <strong><?= e(date('d/m/Y', strtotime($offer['data_consulta']))) ?> às <?= e(substr($offer['hora_inicio'], 0, 5)) ?></strong>
+                                    <span class="text-muted small d-block"><?= e($offer['medico']) ?> / <?= e($offer['especialidade']) ?></span>
+                                </div>
+                                <div>
+                                    <span class="text-muted small d-block">Enviado em</span>
+                                    <strong><?= e(date('d/m/Y H:i', strtotime($offer['criado_em']))) ?></strong>
+                                    <span class="text-muted small d-block">Expira em <?= e(date('d/m/Y H:i', strtotime($offer['expira_em']))) ?></span>
+                                </div>
+                                <div class="queue-call-countdown">
+                                    <span class="text-muted small d-block">Tempo restante</span>
+                                    <strong data-countdown-seconds="<?= e($secondsLeft) ?>">
+                                        <?= $secondsLeft > 0 ? e(ceil($secondsLeft / 60) . ' min') : 'Expirando' ?>
+                                    </strong>
+                                    <a class="btn btn-sm btn-outline-primary mt-2" href="<?= e(url('oferta?token=' . $offer['token'])) ?>" target="_blank">Abrir oferta</a>
+                                </div>
+                                <?php if (!empty($offer['mensagem_simulada'])): ?>
+                                    <details class="queue-message">
+                                        <summary>Mensagem simulada enviada ao paciente</summary>
+                                        <pre><?= e($offer['mensagem_simulada']) ?></pre>
+                                    </details>
+                                <?php endif; ?>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <div class="card mb-4">
                 <div class="card-header bg-white">
-                    <strong>Processar vaga disponível</strong>
+                    <strong>Chamar paciente para uma vaga</strong>
+                    <div class="text-muted small">Selecione uma vaga liberada para o sistema encontrar o próximo paciente compatível.</div>
                 </div>
                 <div class="card-body">
                     <form method="post" action="<?= e(url('fila-espera/processar')) ?>">
                         <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
                         <div class="row g-3 align-items-end">
                             <div class="col-lg-9">
-                                <label class="form-label" for="agenda_id">Horário disponível</label>
+                                <label class="form-label" for="agenda_id">Vaga disponível</label>
                                 <select class="form-select" id="agenda_id" name="agenda_id" required>
                                     <option value="">Selecione uma vaga</option>
                                     <?php foreach ($availableSchedules as $schedule): ?>
@@ -33,11 +100,11 @@
                                     <?php endforeach; ?>
                                 </select>
                                 <?php if (!$availableSchedules): ?>
-                                    <small class="text-muted">Não há horários disponíveis no momento.</small>
+                                    <small class="text-muted">Não há horários disponíveis para processar. Vagas com oferta pendente voltam para esta lista após recusa ou expiração.</small>
                                 <?php endif; ?>
                             </div>
                             <div class="col-lg-3 d-grid">
-                                <button class="btn btn-success" type="submit">Processar fila</button>
+                                <button class="btn btn-success" type="submit" <?= !$availableSchedules ? 'disabled' : '' ?>>Chamar próximo</button>
                             </div>
                         </div>
                     </form>
@@ -55,7 +122,7 @@
                                 <thead>
                                     <tr>
                                         <th>Paciente</th>
-                                        <th>Preferencia</th>
+                                        <th>Preferência</th>
                                         <th>Data/Horário</th>
                                         <th>Status</th>
                                         <th class="text-end">Ações</th>
@@ -86,7 +153,7 @@
                                                         : 'Qualquer horário da agenda' ?>
                                                 </small>
                                             </td>
-                                            <td><span class="badge <?= e(status_badge_class($item['status'])) ?>"><?= e($item['status']) ?></span></td>
+                                            <td><span class="badge <?= e(status_badge_class($item['status'])) ?>"><?= e(status_label($item['status'])) ?></span></td>
                                             <td class="text-end">
                                                 <?php if ($item['status'] === 'aguardando'): ?>
                                                     <form method="post" action="<?= e(url('fila-espera/cancelar')) ?>" onsubmit="return confirm('Remover paciente da fila?')">
@@ -109,7 +176,7 @@
                 <div class="col-xl-5">
                     <div class="card">
                         <div class="card-header bg-white">
-                            <strong>Ofertas geradas</strong>
+                            <strong>Histórico de chamadas</strong>
                         </div>
                         <div class="table-responsive">
                             <table class="table align-middle mb-0">
@@ -122,29 +189,22 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php if (!$offers): ?>
-                                        <tr><td class="text-muted" colspan="4">Nenhuma oferta gerada.</td></tr>
+                                    <?php if (!$closedOffers): ?>
+                                        <tr><td class="text-muted" colspan="4">Nenhuma chamada finalizada até o momento.</td></tr>
                                     <?php endif; ?>
-                                    <?php foreach ($offers as $offer): ?>
-                                        <?php $minutesLeft = (int) ceil(((int) ($offer['segundos_restantes'] ?? 0)) / 60); ?>
+                                    <?php foreach ($closedOffers as $offer): ?>
                                         <tr>
                                             <td><?= e($offer['paciente']) ?></td>
                                             <td>
                                                 <span class="badge text-bg-light text-dark border mb-1">
-                                                    <?= ($offer['tipo'] ?? 'fila_espera') === 'antecipacao' ? 'Antecipacao' : 'Fila' ?>
+                                                    <?= e(offer_type_label($offer['tipo'] ?? 'fila_espera')) ?>
                                                 </span><br>
                                                 <?= e(date('d/m/Y', strtotime($offer['data_consulta']))) ?>
                                                 <?= e(substr($offer['hora_inicio'], 0, 5)) ?><br>
                                                 <small class="text-muted"><?= e($offer['medico']) ?></small>
                                                 <small class="d-block text-muted">Chamado: <?= e(date('d/m/Y H:i', strtotime($offer['criado_em']))) ?></small>
-                                                <?php if (!empty($offer['expira_em']) && $offer['status'] === 'pendente'): ?>
-                                                    <small class="d-block text-muted">
-                                                        Aguarda até: <?= e(date('d/m/Y H:i', strtotime($offer['expira_em']))) ?>
-                                                        <?= $minutesLeft > 0 ? e(' - ' . $minutesLeft . ' min restantes') : '' ?>
-                                                    </small>
-                                                <?php endif; ?>
                                             </td>
-                                            <td><span class="badge <?= e(status_badge_class($offer['status'])) ?>"><?= e($offer['status']) ?></span></td>
+                                            <td><span class="badge <?= e(status_badge_class($offer['status'])) ?>"><?= e(status_label($offer['status'])) ?></span></td>
                                             <td>
                                                 <a class="btn btn-sm btn-outline-primary" href="<?= e(url('oferta?token=' . $offer['token'])) ?>" target="_blank">Abrir</a>
                                             </td>
@@ -157,29 +217,6 @@
                 </div>
             </div>
 
-            <?php if ($offers): ?>
-                <div class="card mt-4">
-                    <div class="card-header bg-white">
-                        <strong>Notificações simuladas</strong>
-                    </div>
-                    <div class="card-body">
-                        <?php foreach ($offers as $offer): ?>
-                            <?php if (($offer['status'] ?? '') === 'pendente' && !empty($offer['mensagem_simulada'])): ?>
-                                <div class="notification-preview">
-                                    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
-                                        <strong><?= e($offer['paciente']) ?></strong>
-                                        <span class="text-muted small">
-                                            Enviado em <?= e(date('d/m/Y H:i', strtotime($offer['criado_em']))) ?> |
-                                            aguarda até <?= e(date('d/m/Y H:i', strtotime($offer['expira_em']))) ?>
-                                        </span>
-                                    </div>
-                                    <pre class="mb-0"><?= e($offer['mensagem_simulada']) ?></pre>
-                                </div>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            <?php endif; ?>
         </main>
     </div>
 </div>

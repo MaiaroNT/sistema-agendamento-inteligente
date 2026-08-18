@@ -10,6 +10,7 @@
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-outline-primary" href="<?= e(url('relatorios/fila-espera')) ?>">Relatório da fila</a>
+                    <a class="btn btn-outline-primary" href="<?= e(url('relatorios/logs')) ?>">Logs</a>
                     <a class="btn btn-primary" href="<?= e(url('relatorios/consultas?' . http_build_query(array_filter($filters)) . '&export=csv')) ?>">Exportar CSV</a>
                 </div>
             </div>
@@ -52,7 +53,7 @@
                             <select class="form-select" id="status" name="status">
                                 <option value="">Todos</option>
                                 <?php foreach (['agendado', 'cancelado', 'concluido', 'faltou'] as $status): ?>
-                                    <option value="<?= e($status) ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= e(ucfirst($status)) ?></option>
+                                    <option value="<?= e($status) ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= e(status_label($status)) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -75,7 +76,7 @@
                     <div class="card stat-card"><div class="card-body"><span class="text-muted small">Canceladas</span><div class="display-6 fw-semibold"><?= e($summary['canceladas']) ?></div></div></div>
                 </div>
                 <div class="col-sm-6 col-xl-2">
-                    <div class="card stat-card"><div class="card-body"><span class="text-muted small">Concluidas</span><div class="display-6 fw-semibold"><?= e($summary['concluidas']) ?></div></div></div>
+                    <div class="card stat-card"><div class="card-body"><span class="text-muted small">Concluídas</span><div class="display-6 fw-semibold"><?= e($summary['concluidas']) ?></div></div></div>
                 </div>
                 <div class="col-sm-6 col-xl-2">
                     <div class="card stat-card"><div class="card-body"><span class="text-muted small">Faltas</span><div class="display-6 fw-semibold"><?= e($summary['faltas']) ?></div></div></div>
@@ -108,8 +109,8 @@
                                     <td><?= e($appointment['paciente']) ?></td>
                                     <td><?= e($appointment['medico']) ?></td>
                                     <td><?= e($appointment['especialidade']) ?></td>
-                                    <td><span class="badge badge-soft"><?= e($appointment['origem']) ?></span></td>
-                                    <td><span class="badge <?= e(status_badge_class($appointment['status'])) ?>"><?= e($appointment['status']) ?></span></td>
+                                    <td><span class="badge badge-soft"><?= e(origin_label($appointment['origem'])) ?></span></td>
+                                    <td><span class="badge <?= e(status_badge_class($appointment['status'])) ?>"><?= e(status_label($appointment['status'])) ?></span></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

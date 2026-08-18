@@ -40,7 +40,7 @@
                                         </span>
                                     </td>
                                     <td><?= e($unit['telefone'] ?? '-') ?></td>
-                                    <td><span class="badge text-bg-secondary"><?= e($unit['status']) ?></span></td>
+                                    <td><span class="badge <?= e(status_badge_class($unit['status'])) ?>"><?= e(status_label($unit['status'])) ?></span></td>
                                     <td class="text-end">
                                         <a class="btn btn-sm btn-outline-primary" href="<?= e(url('unidades/editar?id=' . $unit['id'])) ?>">Editar</a>
                                         <form class="d-inline" method="post" action="<?= e(url('unidades/excluir')) ?>" onsubmit="return confirm('Excluir esta unidade?')">

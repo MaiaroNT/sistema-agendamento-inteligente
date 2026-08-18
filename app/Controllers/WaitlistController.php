@@ -2,12 +2,14 @@
 
 namespace App\Controllers;
 
+use App\Core\Auth;
 use App\Core\Controller;
 use App\Models\Doctor;
 use App\Models\Offer;
 use App\Models\Patient;
 use App\Models\Schedule;
 use App\Models\Specialty;
+use App\Models\SystemLog;
 use App\Models\Waitlist;
 use RuntimeException;
 use Throwable;
@@ -16,10 +18,14 @@ class WaitlistController extends Controller
 {
     public function index(): void
     {
+        $offers = Offer::all();
+
         $this->view('waitlist/index', [
             'title' => 'Fila de Espera',
             'items' => Waitlist::all(),
-            'offers' => Offer::all(),
+            'pendingOffers' => $this->pendingOffers($offers),
+            'closedOffers' => $this->closedOffers($offers),
+            'offerSummary' => $this->offerSummary($offers),
             'availableSchedules' => Schedule::availableForQueue(),
         ]);
     }
@@ -45,6 +51,7 @@ class WaitlistController extends Controller
             $this->validateWaitlistData($data);
             Waitlist::create($data);
             unset($_SESSION['_old']);
+            SystemLog::record((int) (Auth::user()['id'] ?? 0), 'fila_cadastro', 'Paciente #' . $data['paciente_id'] . ' inserido na fila de espera pela equipe.');
             flash('success', 'Paciente inserido na fila de espera.');
             redirect('fila-espera');
         } catch (Throwable $exception) {
@@ -59,7 +66,8 @@ class WaitlistController extends Controller
 
         try {
             $offer = Offer::processSchedule((int) ($_POST['agenda_id'] ?? 0));
-            $type = ($offer['tipo'] ?? 'fila_espera') === 'antecipacao' ? 'antecipação de consulta' : 'fila de espera';
+            $type = strtolower(offer_type_label($offer['tipo'] ?? 'fila_espera'));
+            SystemLog::record((int) (Auth::user()['id'] ?? 0), 'fila_chamada', 'Oferta de ' . $type . ' gerada para ' . $offer['paciente'] . ' na agenda #' . (int) ($_POST['agenda_id'] ?? 0) . '.');
             flash('success', 'Oferta de ' . $type . ' gerada para ' . $offer['paciente'] . '. Link público: ' . url('oferta?token=' . $offer['token']));
         } catch (Throwable $exception) {
             flash('error', $exception->getMessage());
@@ -74,6 +82,7 @@ class WaitlistController extends Controller
 
         try {
             Waitlist::cancel((int) ($_POST['id'] ?? 0));
+            SystemLog::record((int) (Auth::user()['id'] ?? 0), 'fila_cancelamento', 'Entrada #' . (int) ($_POST['id'] ?? 0) . ' removida da fila pela equipe.');
             flash('success', 'Entrada removida da fila.');
         } catch (Throwable) {
             flash('error', 'Não foi possível cancelar a entrada na fila.');
@@ -110,5 +119,35 @@ class WaitlistController extends Controller
         if ($data['medico_id'] && !Doctor::hasSpecialty((int) $data['medico_id'], (int) $data['especialidade_id'])) {
             throw new RuntimeException('O médico desejado não atende à especialidade escolhida.');
         }
+    }
+
+    private function pendingOffers(array $offers): array
+    {
+        return array_values(array_filter($offers, fn (array $offer): bool => ($offer['status'] ?? '') === 'pendente'));
+    }
+
+    private function closedOffers(array $offers): array
+    {
+        return array_values(array_filter($offers, fn (array $offer): bool => ($offer['status'] ?? '') !== 'pendente'));
+    }
+
+    private function offerSummary(array $offers): array
+    {
+        $summary = [
+            'pendente' => 0,
+            'aceita' => 0,
+            'recusada' => 0,
+            'expirada' => 0,
+        ];
+
+        foreach ($offers as $offer) {
+            $status = $offer['status'] ?? '';
+
+            if (isset($summary[$status])) {
+                $summary[$status]++;
+            }
+        }
+
+        return $summary;
     }
 }

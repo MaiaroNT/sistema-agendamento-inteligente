@@ -16,7 +16,7 @@
                             <strong>Oferta de vaga</strong>
                         </div>
                         <div class="card-body">
-                            <h1 class="h4 mb-3">Ola, <?= e($offer['paciente']) ?></h1>
+                            <h1 class="h4 mb-3">Olá, <?= e($offer['paciente']) ?></h1>
                             <?php if (($offer['tipo'] ?? 'fila_espera') === 'antecipacao'): ?>
                                 <p class="text-muted">Existe uma vaga disponível para antecipar sua consulta.</p>
                             <?php else: ?>
@@ -46,7 +46,7 @@
                                     <?php endif; ?>
                                 </dd>
                                 <dt class="col-sm-4">Status</dt>
-                                <dd class="col-sm-8"><span class="badge <?= e(status_badge_class($offer['status'])) ?>"><?= e($offer['status']) ?></span></dd>
+                                <dd class="col-sm-8"><span class="badge <?= e(status_badge_class($offer['status'])) ?>"><?= e(status_label($offer['status'])) ?></span></dd>
                                 <dt class="col-sm-4">Chamado em</dt>
                                 <dd class="col-sm-8"><?= e(date('d/m/Y H:i', strtotime($offer['criado_em']))) ?></dd>
                                 <dt class="col-sm-4">Responder até</dt>
@@ -54,7 +54,9 @@
                                     <?= e(date('d/m/Y H:i', strtotime($offer['expira_em']))) ?>
                                     <?php if ($offer['status'] === 'pendente'): ?>
                                         <span class="d-block text-muted small">
-                                            <?= $minutesLeft > 0 ? e($minutesLeft . ' minuto(s) restantes') : 'Prazo finalizando' ?>
+                                            <span data-countdown-seconds="<?= e((int) ($offer['segundos_restantes'] ?? 0)) ?>">
+                                                <?= $minutesLeft > 0 ? e($minutesLeft . ' min restantes') : 'Prazo finalizando' ?>
+                                            </span>
                                         </span>
                                     <?php endif; ?>
                                 </dd>

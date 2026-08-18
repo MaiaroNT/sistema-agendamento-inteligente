@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Controller;
+use App\Models\SystemLog;
 
 class AuthController extends Controller
 {
@@ -23,6 +24,7 @@ class AuthController extends Controller
         $_SESSION['_old'] = ['email' => $email];
 
         if (Auth::attempt($email, $password)) {
+            SystemLog::record((int) (Auth::user()['id'] ?? 0), 'login', 'Usuário acessou o painel administrativo.');
             unset($_SESSION['_old']);
             redirect('painel');
         }
@@ -34,6 +36,7 @@ class AuthController extends Controller
     public function logout(): void
     {
         verify_csrf();
+        SystemLog::record((int) (Auth::user()['id'] ?? 0), 'logout', 'Usuário saiu do painel administrativo.');
         Auth::logout();
         redirect('login');
     }

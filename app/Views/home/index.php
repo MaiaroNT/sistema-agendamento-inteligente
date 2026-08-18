@@ -97,8 +97,8 @@ $whatsappUrl = 'https://wa.me/554299147057?text=' . rawurlencode('Olá! Tenho in
                     <span class="section-kicker">Como funciona</span>
                     <h2 class="h3 mb-3">Da vaga cancelada até a nova consulta em poucos passos</h2>
                     <p class="text-muted mb-4">
-                        Quando uma consulta é cancelada, a vaga volta para a agenda. A equipe pode processar a fila
-                        e o sistema identifica o próximo paciente compatível para receber a oferta.
+                        Quando uma consulta é cancelada, a vaga volta para a agenda e o sistema tenta acionar
+                        automaticamente o próximo paciente compatível para receber a oferta.
                     </p>
                     <a class="btn btn-primary" href="<?= e(url('horarios')) ?>">Consultar agenda</a>
                 </div>
@@ -115,7 +115,7 @@ $whatsappUrl = 'https://wa.me/554299147057?text=' . rawurlencode('Olá! Tenho in
                             <span>2</span>
                             <div>
                                 <h3 class="h6">Consulta é cancelada</h3>
-                                <p>A vaga volta para a agenda e pode ser reaproveitada pela equipe.</p>
+                                <p>A vaga volta para a agenda e dispara a busca por pacientes compatíveis.</p>
                             </div>
                         </div>
                         <div class="process-step">
@@ -156,7 +156,7 @@ $whatsappUrl = 'https://wa.me/554299147057?text=' . rawurlencode('Olá! Tenho in
                 <div class="col-md-4">
                     <article class="audience-card h-100">
                         <h3 class="h5">Para atendentes</h3>
-                        <p>Rotina mais simples para cadastrar pacientes, criar agendas, cancelar consultas e processar a fila.</p>
+                        <p>Rotina mais simples para cadastrar pacientes, criar agendas, cancelar consultas e acompanhar a fila.</p>
                         <a href="<?= e(url('login')) ?>">Acessar painel</a>
                     </article>
                 </div>

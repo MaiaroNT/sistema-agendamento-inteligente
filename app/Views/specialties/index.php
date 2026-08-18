@@ -30,7 +30,7 @@
                                 <tr>
                                     <td><?= e($specialty['nome']) ?></td>
                                     <td><?= e($specialty['descricao'] ?? '-') ?></td>
-                                    <td><span class="badge text-bg-secondary"><?= e($specialty['status']) ?></span></td>
+                                    <td><span class="badge <?= e(status_badge_class($specialty['status'])) ?>"><?= e(status_label($specialty['status'])) ?></span></td>
                                     <td class="text-end">
                                         <a class="btn btn-sm btn-outline-primary" href="<?= e(url('especialidades/editar?id=' . $specialty['id'])) ?>">Editar</a>
                                         <form class="d-inline" method="post" action="<?= e(url('especialidades/excluir')) ?>" onsubmit="return confirm('Excluir esta especialidade?')">

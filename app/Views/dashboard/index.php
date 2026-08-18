@@ -73,7 +73,7 @@
                                     <td><?= e($appointment['paciente']) ?></td>
                                     <td><?= e($appointment['medico']) ?></td>
                                     <td><?= e($appointment['especialidade']) ?></td>
-                                    <td><span class="badge text-bg-secondary"><?= e($appointment['status']) ?></span></td>
+                                    <td><span class="badge <?= e(status_badge_class($appointment['status'])) ?>"><?= e(status_label($appointment['status'])) ?></span></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

@@ -127,6 +127,67 @@ function status_badge_class(string $status): string
     };
 }
 
+function status_label(?string $status): string
+{
+    return match ($status) {
+        'disponivel' => 'Disponível',
+        'ativo' => 'Ativo',
+        'inativo' => 'Inativo',
+        'agendado' => 'Agendado',
+        'cancelado' => 'Cancelado',
+        'concluido' => 'Concluído',
+        'faltou' => 'Faltou',
+        'pendente' => 'Pendente',
+        'aguardando' => 'Aguardando',
+        'ofertado' => 'Ofertado',
+        'aceita' => 'Aceita',
+        'recusada' => 'Recusada',
+        'expirada' => 'Expirada',
+        default => $status ? ucfirst($status) : '-',
+    };
+}
+
+function offer_type_label(?string $type): string
+{
+    return match ($type) {
+        'antecipacao' => 'Antecipação',
+        'fila_espera' => 'Fila de espera',
+        default => $type ? ucfirst($type) : '-',
+    };
+}
+
+function origin_label(?string $origin): string
+{
+    return match ($origin) {
+        'painel' => 'Painel',
+        'site' => 'Site',
+        'fila' => 'Fila',
+        default => $origin ? ucfirst($origin) : '-',
+    };
+}
+
+function system_action_label(?string $action): string
+{
+    return match ($action) {
+        'login' => 'Login',
+        'logout' => 'Logout',
+        'agendamento_criado' => 'Agendamento criado',
+        'agendamento_publico' => 'Agendamento público',
+        'consulta_cancelada' => 'Consulta cancelada',
+        'cancelamento_publico' => 'Cancelamento público',
+        'consulta_concluido' => 'Consulta concluída',
+        'consulta_faltou' => 'Falta registrada',
+        'fila_cadastro' => 'Cadastro na fila',
+        'fila_publica' => 'Entrada pública na fila',
+        'fila_chamada' => 'Chamada manual da fila',
+        'fila_chamada_automatica' => 'Chamada automática da fila',
+        'fila_cancelamento' => 'Remoção da fila',
+        'oferta_aceita' => 'Oferta aceita',
+        'oferta_recusada' => 'Oferta recusada',
+        default => $action ? str_replace('_', ' ', ucfirst($action)) : '-',
+    };
+}
+
 function csrf_token(): string
 {
     if (empty($_SESSION['_csrf'])) {

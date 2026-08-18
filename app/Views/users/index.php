@@ -29,7 +29,7 @@
                                     <td><?= e($adminUser['nome']) ?></td>
                                     <td><?= e($adminUser['email']) ?></td>
                                     <td><span class="badge badge-soft"><?= e($adminUser['perfil']) ?></span></td>
-                                    <td><span class="badge text-bg-secondary"><?= e($adminUser['status']) ?></span></td>
+                                    <td><span class="badge <?= e(status_badge_class($adminUser['status'])) ?>"><?= e(status_label($adminUser['status'])) ?></span></td>
                                     <td class="text-end">
                                         <a class="btn btn-sm btn-outline-primary" href="<?= e(url('usuarios/editar?id=' . $adminUser['id'])) ?>">Editar</a>
                                         <form class="d-inline" method="post" action="<?= e(url('usuarios/excluir')) ?>" onsubmit="return confirm('Excluir este usuário?')">

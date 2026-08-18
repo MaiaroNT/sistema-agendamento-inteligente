@@ -17,7 +17,7 @@
                         <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
                             <strong>Minha consulta</strong>
                             <span class="badge <?= e(status_badge_class($appointment['agendamento_status'])) ?>">
-                                <?= e($appointment['agendamento_status']) ?>
+                                <?= e(status_label($appointment['agendamento_status'])) ?>
                             </span>
                         </div>
                         <div class="card-body">

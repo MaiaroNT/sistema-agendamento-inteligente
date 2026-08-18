@@ -6,10 +6,11 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h1 class="h3 mb-1">Relatório de Fila e Ofertas</h1>
-                    <p class="text-muted mb-0">Monitore pacientes aguardando, ofertas da fila e antecipacoes de consulta.</p>
+                    <p class="text-muted mb-0">Monitore pacientes aguardando, ofertas da fila e antecipações de consulta.</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-outline-primary" href="<?= e(url('relatorios/consultas')) ?>">Relatório de consultas</a>
+                    <a class="btn btn-outline-primary" href="<?= e(url('relatorios/logs')) ?>">Logs</a>
                     <a class="btn btn-primary" href="<?= e(url('relatorios/fila-espera?' . http_build_query(array_filter($filters)) . '&export=csv')) ?>">Exportar CSV</a>
                 </div>
             </div>
@@ -41,7 +42,7 @@
                             <select class="form-select" id="status_fila" name="status_fila">
                                 <option value="">Todos</option>
                                 <?php foreach (['aguardando', 'ofertado', 'agendado', 'cancelado'] as $status): ?>
-                                    <option value="<?= e($status) ?>" <?= ($filters['status_fila'] ?? '') === $status ? 'selected' : '' ?>><?= e(ucfirst($status)) ?></option>
+                                    <option value="<?= e($status) ?>" <?= ($filters['status_fila'] ?? '') === $status ? 'selected' : '' ?>><?= e(status_label($status)) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -50,7 +51,7 @@
                             <select class="form-select" id="status_oferta" name="status_oferta">
                                 <option value="">Todos</option>
                                 <?php foreach (['pendente', 'aceita', 'recusada', 'expirada'] as $status): ?>
-                                    <option value="<?= e($status) ?>" <?= ($filters['status_oferta'] ?? '') === $status ? 'selected' : '' ?>><?= e(ucfirst($status)) ?></option>
+                                    <option value="<?= e($status) ?>" <?= ($filters['status_oferta'] ?? '') === $status ? 'selected' : '' ?>><?= e(status_label($status)) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -114,7 +115,7 @@
                                                 <small class="text-muted"><?= e($item['medico'] ?? 'Qualquer médico') ?></small>
                                             </td>
                                             <td><?= e(date('d/m/Y', strtotime($item['data_desejada']))) ?></td>
-                                            <td><span class="badge <?= e(status_badge_class($item['status'])) ?>"><?= e($item['status']) ?></span></td>
+                                            <td><span class="badge <?= e(status_badge_class($item['status'])) ?>"><?= e(status_label($item['status'])) ?></span></td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
@@ -150,7 +151,7 @@
                                             <td><?= e($offer['paciente']) ?></td>
                                             <td>
                                                 <span class="badge text-bg-light text-dark border">
-                                                    <?= ($offer['tipo'] ?? 'fila_espera') === 'antecipacao' ? 'Antecipacao' : 'Fila' ?>
+                                                    <?= e(offer_type_label($offer['tipo'] ?? 'fila_espera')) ?>
                                                 </span>
                                             </td>
                                             <td>
@@ -164,7 +165,7 @@
                                                     <?= $offer['status'] === 'pendente' && $minutesLeft > 0 ? e(' (' . $minutesLeft . ' min)') : '' ?>
                                                 </small>
                                             </td>
-                                            <td><span class="badge <?= e(status_badge_class($offer['status'])) ?>"><?= e($offer['status']) ?></span></td>
+                                            <td><span class="badge <?= e(status_badge_class($offer['status'])) ?>"><?= e(status_label($offer['status'])) ?></span></td>
                                             <td><?= $offer['respondida_em'] ? e(date('d/m/Y H:i', strtotime($offer['respondida_em']))) : '<span class="text-muted">Pendente</span>' ?></td>
                                         </tr>
                                     <?php endforeach; ?>

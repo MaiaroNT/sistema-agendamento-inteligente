@@ -5,7 +5,6 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Models\Appointment;
 use App\Models\Doctor;
-use App\Models\Offer;
 use App\Models\Schedule;
 use App\Models\Specialty;
 use App\Models\Unit;
@@ -42,7 +41,6 @@ class ScheduleController extends Controller
             'summary' => $this->summary($schedules),
             'filters' => $filters,
             'viewMode' => $viewMode,
-            'recentOffers' => array_slice(Offer::all(), 0, 6),
             'doctors' => Doctor::active(),
             'specialties' => Specialty::active(),
         ]);

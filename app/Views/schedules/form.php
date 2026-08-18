@@ -64,7 +64,7 @@
                             <select class="form-select" id="status" name="status">
                                 <option value="disponivel" <?= $status === 'disponivel' ? 'selected' : '' ?>>Disponível</option>
                                 <option value="cancelado" <?= $status === 'cancelado' ? 'selected' : '' ?>>Cancelado</option>
-                                <option value="concluido" <?= $status === 'concluido' ? 'selected' : '' ?>>Concluido</option>
+                                <option value="concluido" <?= $status === 'concluido' ? 'selected' : '' ?>>Concluído</option>
                             </select>
                         </div>
                     </div>

@@ -7,6 +7,7 @@ use App\Models\Doctor;
 use App\Models\Offer;
 use App\Models\Patient;
 use App\Models\Specialty;
+use App\Models\SystemLog;
 use App\Models\Waitlist;
 use RuntimeException;
 use Throwable;
@@ -55,6 +56,7 @@ class PublicWaitlistController extends Controller
             ]);
 
             unset($_SESSION['_old']);
+            SystemLog::record(null, 'fila_publica', 'Paciente #' . $patientId . ' entrou na fila de espera pelo site.');
             flash('success', 'Solicitação registrada. A clínica entrará em contato quando houver oferta de vaga.');
             redirect('/');
         } catch (Throwable $exception) {
@@ -80,6 +82,7 @@ class PublicWaitlistController extends Controller
 
         try {
             Offer::accept($token);
+            SystemLog::record(null, 'oferta_aceita', 'Paciente aceitou uma oferta de vaga pelo link público.');
             flash('success', 'Vaga aceita. Sua consulta foi agendada automaticamente.');
         } catch (Throwable $exception) {
             flash('error', $exception->getMessage());
@@ -95,6 +98,7 @@ class PublicWaitlistController extends Controller
 
         try {
             Offer::refuse($token);
+            SystemLog::record(null, 'oferta_recusada', 'Paciente recusou uma oferta de vaga pelo link público.');
             flash('success', 'Oferta recusada. A vaga poderá ser oferecida ao próximo paciente da fila.');
         } catch (Throwable $exception) {
             flash('error', $exception->getMessage());

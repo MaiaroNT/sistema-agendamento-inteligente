@@ -89,6 +89,7 @@ $router->post('/fila-espera/cancelar', [WaitlistController::class, 'cancel'], ['
 
 $router->get('/relatorios/consultas', [ReportController::class, 'appointments'], ['auth', 'role:administrador']);
 $router->get('/relatorios/fila-espera', [ReportController::class, 'waitlist'], ['auth', 'role:administrador']);
+$router->get('/relatorios/logs', [ReportController::class, 'logs'], ['auth', 'role:administrador']);
 
 $router->get('/usuarios', [UserController::class, 'index'], ['auth', 'role:administrador']);
 $router->get('/usuarios/novo', [UserController::class, 'create'], ['auth', 'role:administrador']);
