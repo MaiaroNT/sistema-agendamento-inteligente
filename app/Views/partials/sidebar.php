@@ -1,0 +1,17 @@
+<?php use App\Core\Auth; ?>
+
+<aside class="col-lg-2 sidebar p-3 d-none d-lg-block">
+    <nav class="d-grid gap-1">
+        <a class="<?= e(active_route('painel')) ?>" href="<?= e(url('painel')) ?>">Dashboard</a>
+        <a class="<?= e(active_route('pacientes')) ?>" href="<?= e(url('pacientes')) ?>">Pacientes</a>
+        <a class="<?= e(active_route('agenda')) ?>" href="<?= e(url('agenda')) ?>">Agenda</a>
+        <a class="<?= e(active_route('fila-espera')) ?>" href="<?= e(url('fila-espera')) ?>">Fila de espera</a>
+        <?php if ((Auth::user()['perfil'] ?? '') === 'administrador'): ?>
+            <a class="<?= e(active_route('medicos')) ?>" href="<?= e(url('medicos')) ?>">Medicos</a>
+            <a class="<?= e(active_route('especialidades')) ?>" href="<?= e(url('especialidades')) ?>">Especialidades</a>
+            <a class="<?= e(active_route('unidades')) ?>" href="<?= e(url('unidades')) ?>">Unidades</a>
+            <a class="<?= e(active_route('relatorios')) ?>" href="<?= e(url('relatorios/consultas')) ?>">Relatorios</a>
+            <a class="<?= e(active_route('usuarios')) ?>" href="<?= e(url('usuarios')) ?>">Usuarios</a>
+        <?php endif; ?>
+    </nav>
+</aside>
