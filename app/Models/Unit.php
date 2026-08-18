@@ -6,11 +6,27 @@ use App\Core\Database;
 
 class Unit
 {
-    public static function all(): array
+    public static function all(array $filters = []): array
     {
-        return Database::connection()
-            ->query('SELECT * FROM unidades ORDER BY nome')
-            ->fetchAll();
+        $sql = 'SELECT * FROM unidades WHERE 1 = 1';
+        $params = [];
+
+        if (!empty($filters['q'])) {
+            $sql .= ' AND (nome LIKE :q OR sala LIKE :q OR endereco LIKE :q OR bairro LIKE :q OR cidade LIKE :q OR telefone LIKE :q)';
+            $params['q'] = '%' . $filters['q'] . '%';
+        }
+
+        if (!empty($filters['status'])) {
+            $sql .= ' AND status = :status';
+            $params['status'] = $filters['status'];
+        }
+
+        $sql .= ' ORDER BY nome';
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchAll();
     }
 
     public static function active(): array

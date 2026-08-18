@@ -12,9 +12,15 @@ class UnitController extends Controller
 {
     public function index(): void
     {
+        $filters = [
+            'q' => nullable($_GET['q'] ?? ''),
+            'status' => nullable($_GET['status'] ?? ''),
+        ];
+
         $this->view('units/index', [
             'title' => 'Unidades',
-            'units' => Unit::all(),
+            'units' => Unit::all($filters),
+            'filters' => $filters,
         ]);
     }
 

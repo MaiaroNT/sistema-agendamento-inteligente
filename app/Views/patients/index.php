@@ -11,6 +11,29 @@
                 <a class="btn btn-primary" href="<?= e(url('pacientes/novo')) ?>">Novo paciente</a>
             </div>
 
+            <form class="card filter-card mb-4" method="get" action="<?= e(url('pacientes')) ?>">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-lg-8">
+                            <label class="form-label" for="q">Buscar</label>
+                            <input class="form-control" id="q" name="q" value="<?= e($filters['q'] ?? '') ?>" placeholder="Nome, CPF, e-mail ou telefone">
+                        </div>
+                        <div class="col-lg-2">
+                            <label class="form-label" for="preferencial">Preferencial</label>
+                            <select class="form-select" id="preferencial" name="preferencial">
+                                <option value="">Todos</option>
+                                <option value="1" <?= ($filters['preferencial'] ?? '') === '1' ? 'selected' : '' ?>>Sim</option>
+                                <option value="0" <?= ($filters['preferencial'] ?? '') === '0' ? 'selected' : '' ?>>Não</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-2 d-flex gap-2">
+                            <a class="btn btn-outline-secondary w-100" href="<?= e(url('pacientes')) ?>">Limpar</a>
+                            <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
             <div class="card">
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">

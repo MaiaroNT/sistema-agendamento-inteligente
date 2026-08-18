@@ -13,9 +13,16 @@ class UserController extends Controller
 {
     public function index(): void
     {
+        $filters = [
+            'q' => nullable($_GET['q'] ?? ''),
+            'perfil' => nullable($_GET['perfil'] ?? ''),
+            'status' => nullable($_GET['status'] ?? ''),
+        ];
+
         $this->view('users/index', [
             'title' => 'Usuários',
-            'users' => AdminUser::all(),
+            'users' => AdminUser::all($filters),
+            'filters' => $filters,
         ]);
     }
 

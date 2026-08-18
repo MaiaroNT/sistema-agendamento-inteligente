@@ -78,6 +78,24 @@ Login de atendente:
 - E-mail: `atendente@filaclin.test`
 - Senha: `123456`
 
+## Configurar envio de e-mail pelo Gmail
+
+O sistema funciona sem SMTP usando notificação simulada no painel. Para enviar e-mail real nas ofertas da fila:
+
+1. Ative a verificação em duas etapas na conta Google.
+2. Gere uma senha de app no Google para uso com SMTP.
+3. Copie `config/mail.local.example.php` para `config/mail.local.php`.
+4. Preencha `username`, `password`, `from_email` e mantenha `enabled` como `true`.
+5. Não versionar `config/mail.local.php`; ele já está no `.gitignore`.
+
+Configuração padrão usada:
+
+- Host: `smtp.gmail.com`
+- Porta: `465`
+- Criptografia: `ssl`
+
+Quando uma oferta de vaga for criada, o sistema tenta enviar o e-mail para o paciente. Se o envio falhar, a oferta continua válida e a falha fica registrada em `Logs`.
+
 ## Roteiro de demonstração
 
 Use este roteiro para apresentar o diferencial do sistema de forma objetiva.
@@ -143,6 +161,7 @@ O `seed.sql` cria:
 - Login, logout, proteção de rotas e dashboard administrativo.
 - Banco preparado para cadastros, agenda, fila inteligente, ofertas de vaga e relatórios.
 - Cadastros administrativos de pacientes, médicos, especialidades, unidades e usuários.
+- Filtros de busca nos cadastros principais para localizar registros com mais agilidade.
 - Controle de permissão aplicado no cadastro de usuários, exclusivo para administradores.
 - Relacionamento M/N entre médicos e especialidades funcional no formulário de médicos.
 - Módulo de agenda com criação, edição, listagem e exclusão de horários.

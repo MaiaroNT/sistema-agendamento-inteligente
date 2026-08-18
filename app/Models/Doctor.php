@@ -6,7 +6,7 @@ use App\Core\Database;
 
 class Doctor
 {
-    public static function all(): array
+    public static function all(array $filters = []): array
     {
         $sql = "
             SELECT m.*,
@@ -17,10 +17,37 @@ class Doctor
                     WHERE me.medico_id = m.id
                 ) AS especialidades
             FROM medicos m
-            ORDER BY m.nome
+            WHERE 1 = 1
         ";
 
-        return Database::connection()->query($sql)->fetchAll();
+        $params = [];
+
+        if (!empty($filters['q'])) {
+            $sql .= " AND (m.nome LIKE :q OR m.crm LIKE :q OR m.email LIKE :q OR m.telefone LIKE :q)";
+            $params['q'] = '%' . $filters['q'] . '%';
+        }
+
+        if (!empty($filters['status'])) {
+            $sql .= ' AND m.status = :status';
+            $params['status'] = $filters['status'];
+        }
+
+        if (!empty($filters['especialidade_id'])) {
+            $sql .= ' AND EXISTS (
+                SELECT 1
+                FROM medico_especialidade me_filter
+                WHERE me_filter.medico_id = m.id
+                  AND me_filter.especialidade_id = :especialidade_id
+            )';
+            $params['especialidade_id'] = (int) $filters['especialidade_id'];
+        }
+
+        $sql .= ' ORDER BY m.nome';
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchAll();
     }
 
     public static function active(): array

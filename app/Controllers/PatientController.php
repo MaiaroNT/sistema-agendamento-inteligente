@@ -12,9 +12,15 @@ class PatientController extends Controller
 {
     public function index(): void
     {
+        $filters = [
+            'q' => nullable($_GET['q'] ?? ''),
+            'preferencial' => nullable($_GET['preferencial'] ?? ''),
+        ];
+
         $this->view('patients/index', [
             'title' => 'Pacientes',
-            'patients' => Patient::all(),
+            'patients' => Patient::all($filters),
+            'filters' => $filters,
         ]);
     }
 

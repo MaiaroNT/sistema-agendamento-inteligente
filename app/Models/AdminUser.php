@@ -6,11 +6,32 @@ use App\Core\Database;
 
 class AdminUser
 {
-    public static function all(): array
+    public static function all(array $filters = []): array
     {
-        return Database::connection()
-            ->query('SELECT id, nome, email, perfil, status, criado_em FROM usuarios ORDER BY nome')
-            ->fetchAll();
+        $sql = 'SELECT id, nome, email, perfil, status, criado_em FROM usuarios WHERE 1 = 1';
+        $params = [];
+
+        if (!empty($filters['q'])) {
+            $sql .= ' AND (nome LIKE :q OR email LIKE :q)';
+            $params['q'] = '%' . $filters['q'] . '%';
+        }
+
+        if (!empty($filters['perfil'])) {
+            $sql .= ' AND perfil = :perfil';
+            $params['perfil'] = $filters['perfil'];
+        }
+
+        if (!empty($filters['status'])) {
+            $sql .= ' AND status = :status';
+            $params['status'] = $filters['status'];
+        }
+
+        $sql .= ' ORDER BY nome';
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchAll();
     }
 
     public static function find(int $id): ?array

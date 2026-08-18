@@ -184,6 +184,8 @@ function system_action_label(?string $action): string
         'fila_cancelamento' => 'Remoção da fila',
         'oferta_aceita' => 'Oferta aceita',
         'oferta_recusada' => 'Oferta recusada',
+        'email_oferta_enviado' => 'E-mail de oferta enviado',
+        'email_oferta_falhou' => 'Falha no envio de e-mail',
         default => $action ? str_replace('_', ' ', ucfirst($action)) : '-',
     };
 }

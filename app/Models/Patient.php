@@ -6,11 +6,27 @@ use App\Core\Database;
 
 class Patient
 {
-    public static function all(): array
+    public static function all(array $filters = []): array
     {
-        return Database::connection()
-            ->query('SELECT * FROM pacientes ORDER BY nome')
-            ->fetchAll();
+        $sql = 'SELECT * FROM pacientes WHERE 1 = 1';
+        $params = [];
+
+        if (!empty($filters['q'])) {
+            $sql .= " AND (nome LIKE :q OR cpf LIKE :q OR email LIKE :q OR telefone LIKE :q)";
+            $params['q'] = '%' . $filters['q'] . '%';
+        }
+
+        if (($filters['preferencial'] ?? null) !== null && $filters['preferencial'] !== '') {
+            $sql .= ' AND preferencial = :preferencial';
+            $params['preferencial'] = (int) $filters['preferencial'];
+        }
+
+        $sql .= ' ORDER BY nome';
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($params);
+
+        return $statement->fetchAll();
     }
 
     public static function find(int $id): ?array

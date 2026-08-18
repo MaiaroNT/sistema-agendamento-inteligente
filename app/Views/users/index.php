@@ -11,6 +11,37 @@
                 <a class="btn btn-primary" href="<?= e(url('usuarios/novo')) ?>">Novo usuário</a>
             </div>
 
+            <form class="card filter-card mb-4" method="get" action="<?= e(url('usuarios')) ?>">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-lg-4">
+                            <label class="form-label" for="q">Buscar</label>
+                            <input class="form-control" id="q" name="q" value="<?= e($filters['q'] ?? '') ?>" placeholder="Nome ou e-mail">
+                        </div>
+                        <div class="col-lg-2">
+                            <label class="form-label" for="perfil">Perfil</label>
+                            <select class="form-select" id="perfil" name="perfil">
+                                <option value="">Todos</option>
+                                <option value="administrador" <?= ($filters['perfil'] ?? '') === 'administrador' ? 'selected' : '' ?>>Administrador</option>
+                                <option value="atendente" <?= ($filters['perfil'] ?? '') === 'atendente' ? 'selected' : '' ?>>Atendente</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-2">
+                            <label class="form-label" for="status">Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="">Todos</option>
+                                <option value="ativo" <?= ($filters['status'] ?? '') === 'ativo' ? 'selected' : '' ?>>Ativo</option>
+                                <option value="inativo" <?= ($filters['status'] ?? '') === 'inativo' ? 'selected' : '' ?>>Inativo</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-4 d-flex gap-2">
+                            <a class="btn btn-outline-secondary w-100" href="<?= e(url('usuarios')) ?>">Limpar</a>
+                            <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
             <div class="card">
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
@@ -24,6 +55,9 @@
                             </tr>
                         </thead>
                         <tbody>
+                            <?php if (!$users): ?>
+                                <tr><td class="text-muted" colspan="5">Nenhum usuário encontrado para os filtros informados.</td></tr>
+                            <?php endif; ?>
                             <?php foreach ($users as $adminUser): ?>
                                 <tr>
                                     <td><?= e($adminUser['nome']) ?></td>

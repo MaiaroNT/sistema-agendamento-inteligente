@@ -13,9 +13,17 @@ class DoctorController extends Controller
 {
     public function index(): void
     {
+        $filters = [
+            'q' => nullable($_GET['q'] ?? ''),
+            'status' => nullable($_GET['status'] ?? ''),
+            'especialidade_id' => nullable($_GET['especialidade_id'] ?? ''),
+        ];
+
         $this->view('doctors/index', [
-            'title' => 'Medicos',
-            'doctors' => Doctor::all(),
+            'title' => 'Médicos',
+            'doctors' => Doctor::all($filters),
+            'specialties' => Specialty::active(),
+            'filters' => $filters,
         ]);
     }
 

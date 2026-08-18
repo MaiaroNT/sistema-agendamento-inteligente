@@ -10,9 +10,15 @@ class SpecialtyController extends Controller
 {
     public function index(): void
     {
+        $filters = [
+            'q' => nullable($_GET['q'] ?? ''),
+            'status' => nullable($_GET['status'] ?? ''),
+        ];
+
         $this->view('specialties/index', [
             'title' => 'Especialidades',
-            'specialties' => Specialty::all(),
+            'specialties' => Specialty::all($filters),
+            'filters' => $filters,
         ]);
     }
 

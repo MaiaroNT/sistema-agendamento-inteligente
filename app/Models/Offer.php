@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Core\Database;
+use App\Core\Mailer;
 use RuntimeException;
 use Throwable;
 
@@ -69,7 +70,10 @@ class Offer
                 $pdo->prepare("UPDATE fila_espera SET status = 'ofertado' WHERE id = :id")->execute(['id' => $candidate['id']]);
                 $pdo->commit();
 
-                return self::find($offerId);
+                $offer = self::find($offerId);
+                self::sendOfferEmail($offer);
+
+                return $offer;
             }
 
             $candidate = self::findAnticipationCandidate($pdo, $schedule);
@@ -90,7 +94,10 @@ class Offer
 
             $pdo->commit();
 
-            return self::find($offerId);
+            $offer = self::find($offerId);
+            self::sendOfferEmail($offer);
+
+            return $offer;
         } catch (Throwable $exception) {
             $pdo->rollBack();
             throw $exception;
@@ -369,6 +376,46 @@ class Offer
         }
 
         return "Olá {$patientName}, surgiu uma vaga compatível com sua solicitação na fila de espera para {$date} às {$time}. Você tem " . self::EXPIRATION_MINUTES . " minutos para aceitar ou recusar.";
+    }
+
+    private static function sendOfferEmail(array $offer): void
+    {
+        if (!Mailer::isEnabled() || empty($offer['email'])) {
+            return;
+        }
+
+        $link = Mailer::appUrl('oferta?token=' . urlencode($offer['token']));
+        $subject = 'FilaClin: surgiu uma vaga para consulta';
+        $body = self::emailBody($offer, $link);
+
+        try {
+            Mailer::send($offer['email'], $subject, $body);
+            SystemLog::record(null, 'email_oferta_enviado', 'E-mail de oferta enviado para ' . $offer['email'] . ' na oferta #' . $offer['id'] . '.');
+        } catch (Throwable $exception) {
+            SystemLog::record(null, 'email_oferta_falhou', 'Falha ao enviar e-mail da oferta #' . $offer['id'] . ': ' . $exception->getMessage());
+        }
+    }
+
+    private static function emailBody(array $offer, string $link): string
+    {
+        $date = date('d/m/Y', strtotime($offer['data_consulta']));
+        $start = substr($offer['hora_inicio'], 0, 5);
+        $end = substr($offer['hora_fim'], 0, 5);
+        $expiration = date('d/m/Y H:i', strtotime($offer['expira_em']));
+        $type = offer_type_label($offer['tipo'] ?? 'fila_espera');
+
+        return "Olá, {$offer['paciente']}.\n\n"
+            . "Surgiu uma vaga compatível para sua consulta.\n\n"
+            . "Tipo: {$type}\n"
+            . "Data: {$date}\n"
+            . "Horário: {$start} - {$end}\n"
+            . "Médico: {$offer['medico']}\n"
+            . "Especialidade: {$offer['especialidade']}\n"
+            . "Unidade: {$offer['unidade']}\n\n"
+            . "Você tem até {$expiration} para aceitar ou recusar a oferta pelo link abaixo:\n"
+            . "{$link}\n\n"
+            . "Se o prazo expirar, a vaga poderá ser oferecida ao próximo paciente.\n\n"
+            . "FilaClin";
     }
 
     private static function lockOfferByToken(\PDO $pdo, string $token): ?array
