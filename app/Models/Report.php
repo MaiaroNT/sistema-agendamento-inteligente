@@ -33,6 +33,9 @@ class Report
             'canceladas' => (int) ($summary['canceladas'] ?? 0),
             'concluidas' => (int) ($summary['concluidas'] ?? 0),
             'faltas' => (int) ($summary['faltas'] ?? 0),
+            'taxa_cancelamento' => self::percentage((int) ($summary['canceladas'] ?? 0), (int) ($summary['total'] ?? 0)),
+            'taxa_conclusao' => self::percentage((int) ($summary['concluidas'] ?? 0), (int) ($summary['total'] ?? 0)),
+            'taxa_falta' => self::percentage((int) ($summary['faltas'] ?? 0), (int) ($summary['total'] ?? 0)),
         ];
     }
 
@@ -59,9 +62,115 @@ class Report
         return $statement->fetchAll();
     }
 
+    public static function appointmentStatusBreakdown(array $filters): array
+    {
+        $where = self::appointmentWhere($filters);
+
+        $sql = "
+            SELECT a.status, COUNT(*) AS total
+            FROM agendamentos a
+            INNER JOIN agendas ag ON ag.id = a.agenda_id
+            WHERE {$where['sql']}
+            GROUP BY a.status
+            ORDER BY FIELD(a.status, 'agendado', 'cancelado', 'concluido', 'faltou')
+        ";
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($where['params']);
+
+        return $statement->fetchAll();
+    }
+
+    public static function appointmentOriginBreakdown(array $filters): array
+    {
+        $where = self::appointmentWhere($filters);
+
+        $sql = "
+            SELECT
+                a.origem,
+                COUNT(*) AS total,
+                SUM(a.status = 'agendado') AS agendadas,
+                SUM(a.status = 'cancelado') AS canceladas,
+                SUM(a.status = 'concluido') AS concluidas,
+                SUM(a.status = 'faltou') AS faltas
+            FROM agendamentos a
+            INNER JOIN agendas ag ON ag.id = a.agenda_id
+            WHERE {$where['sql']}
+            GROUP BY a.origem
+            ORDER BY total DESC, a.origem ASC
+        ";
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($where['params']);
+
+        return $statement->fetchAll();
+    }
+
+    public static function appointmentDoctorPerformance(array $filters): array
+    {
+        $where = self::appointmentWhere($filters);
+
+        $sql = "
+            SELECT
+                m.nome AS medico,
+                COUNT(*) AS total,
+                SUM(a.status = 'agendado') AS agendadas,
+                SUM(a.status = 'cancelado') AS canceladas,
+                SUM(a.status = 'concluido') AS concluidas,
+                SUM(a.status = 'faltou') AS faltas
+            FROM agendamentos a
+            INNER JOIN agendas ag ON ag.id = a.agenda_id
+            INNER JOIN medicos m ON m.id = ag.medico_id
+            WHERE {$where['sql']}
+            GROUP BY m.id, m.nome
+            ORDER BY total DESC, m.nome ASC
+        ";
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($where['params']);
+
+        return array_map(function (array $row): array {
+            $row['taxa_cancelamento'] = self::percentage((int) ($row['canceladas'] ?? 0), (int) ($row['total'] ?? 0));
+            $row['taxa_falta'] = self::percentage((int) ($row['faltas'] ?? 0), (int) ($row['total'] ?? 0));
+
+            return $row;
+        }, $statement->fetchAll());
+    }
+
+    public static function appointmentsByStatus(array $filters, string $status, int $limit = 8): array
+    {
+        if (!in_array($status, ['agendado', 'cancelado', 'concluido', 'faltou'], true)) {
+            return [];
+        }
+
+        $filters['status'] = $status;
+        $where = self::appointmentWhere($filters);
+        $limit = max(1, min($limit, 50));
+
+        $sql = "
+            SELECT a.*, ag.data_consulta, ag.hora_inicio, ag.hora_fim,
+                p.nome AS paciente, m.nome AS medico, e.nome AS especialidade, u.nome AS unidade
+            FROM agendamentos a
+            INNER JOIN agendas ag ON ag.id = a.agenda_id
+            INNER JOIN pacientes p ON p.id = a.paciente_id
+            INNER JOIN medicos m ON m.id = ag.medico_id
+            INNER JOIN especialidades e ON e.id = ag.especialidade_id
+            INNER JOIN unidades u ON u.id = ag.unidade_id
+            WHERE {$where['sql']}
+            ORDER BY ag.data_consulta DESC, ag.hora_inicio DESC
+            LIMIT {$limit}
+        ";
+
+        $statement = Database::connection()->prepare($sql);
+        $statement->execute($where['params']);
+
+        return $statement->fetchAll();
+    }
+
     public static function waitlistSummary(array $filters): array
     {
         Offer::expirePending();
+        Waitlist::expireDeadlines();
 
         $where = self::waitlistWhere($filters);
 
@@ -71,6 +180,9 @@ class Report
                 SUM(f.status = 'aguardando') AS aguardando,
                 SUM(f.status = 'ofertado') AS ofertado,
                 SUM(f.status = 'agendado') AS agendado,
+                SUM(f.status = 'recusado') AS recusado,
+                SUM(f.status = 'expirado') AS expirado,
+                SUM(f.status = 'vencido') AS vencido,
                 SUM(f.status = 'cancelado') AS cancelado
             FROM fila_espera f
             WHERE {$where['sql']}
@@ -103,6 +215,9 @@ class Report
             'aguardando' => (int) ($waitlist['aguardando'] ?? 0),
             'ofertado' => (int) ($waitlist['ofertado'] ?? 0),
             'agendado' => (int) ($waitlist['agendado'] ?? 0),
+            'recusado' => (int) ($waitlist['recusado'] ?? 0),
+            'expirado' => (int) ($waitlist['expirado'] ?? 0),
+            'vencido' => (int) ($waitlist['vencido'] ?? 0),
             'cancelado' => (int) ($waitlist['cancelado'] ?? 0),
             'total_ofertas' => (int) ($offers['total_ofertas'] ?? 0),
             'pendentes' => (int) ($offers['pendentes'] ?? 0),
@@ -114,6 +229,8 @@ class Report
 
     public static function waitlistItems(array $filters): array
     {
+        Waitlist::expireDeadlines();
+
         $where = self::waitlistWhere($filters);
 
         $sql = "
@@ -189,6 +306,15 @@ class Report
         }
 
         return ['sql' => implode(' AND ', $clauses), 'params' => $params];
+    }
+
+    private static function percentage(int $value, int $total): float
+    {
+        if ($total <= 0) {
+            return 0.0;
+        }
+
+        return round(($value / $total) * 100, 1);
     }
 
     private static function waitlistWhere(array $filters): array

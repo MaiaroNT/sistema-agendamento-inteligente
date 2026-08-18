@@ -37,6 +37,8 @@ class Offer
             self::expirePending(true, $scheduleId);
         }
 
+        Waitlist::expireDeadlines();
+
         $pdo = Database::connection();
         $pdo->beginTransaction();
 
@@ -191,7 +193,7 @@ class Offer
             $scheduleId = (int) $offer['agenda_id'];
 
             if ($offer['tipo'] === 'fila_espera' && $offer['fila_espera_id']) {
-                $pdo->prepare("UPDATE fila_espera SET status = 'cancelado' WHERE id = :id")->execute(['id' => $offer['fila_espera_id']]);
+                $pdo->prepare("UPDATE fila_espera SET status = 'aguardando' WHERE id = :id")->execute(['id' => $offer['fila_espera_id']]);
             }
 
             $pdo->commit();
@@ -219,7 +221,7 @@ class Offer
             $scheduleIds[] = (int) $offer['agenda_id'];
 
             if ($offer['tipo'] === 'fila_espera' && $offer['fila_espera_id']) {
-                $pdo->prepare("UPDATE fila_espera SET status = 'cancelado' WHERE id = :id AND status = 'ofertado'")->execute(['id' => $offer['fila_espera_id']]);
+                $pdo->prepare("UPDATE fila_espera SET status = 'aguardando' WHERE id = :id AND status = 'ofertado'")->execute(['id' => $offer['fila_espera_id']]);
             }
         }
 
@@ -277,7 +279,8 @@ class Offer
             INNER JOIN pacientes p ON p.id = f.paciente_id
             WHERE f.status = 'aguardando'
               AND f.especialidade_id = :especialidade_id
-              AND f.data_desejada = :data_consulta
+              AND f.data_desejada <= :data_consulta_inicio
+              AND (f.data_limite IS NULL OR f.data_limite >= :data_consulta_limite)
               AND (f.hora_inicio IS NULL OR f.hora_inicio <= :hora_inicio_min)
               AND (f.hora_fim IS NULL OR f.hora_fim >= :hora_inicio_max)
               AND (
@@ -285,13 +288,22 @@ class Offer
                     OR f.medico_id IS NULL
                     OR f.aceita_outro_medico = 1
               )
+              AND NOT EXISTS (
+                    SELECT 1
+                    FROM ofertas_vaga o_same
+                    WHERE o_same.fila_espera_id = f.id
+                      AND o_same.agenda_id = :agenda_id
+                      AND o_same.status IN ('pendente', 'recusada', 'expirada')
+              )
             ORDER BY p.preferencial DESC, f.prioridade_manual DESC, f.criado_em ASC
             LIMIT 1
             FOR UPDATE
         ");
         $candidateStatement->execute([
+            'agenda_id' => $schedule['id'],
             'especialidade_id' => $schedule['especialidade_id'],
-            'data_consulta' => $schedule['data_consulta'],
+            'data_consulta_inicio' => $schedule['data_consulta'],
+            'data_consulta_limite' => $schedule['data_consulta'],
             'hora_inicio_min' => $schedule['hora_inicio'],
             'hora_inicio_max' => $schedule['hora_inicio'],
             'medico_id' => $schedule['medico_id'],
@@ -318,13 +330,15 @@ class Offer
                     SELECT 1
                     FROM ofertas_vaga o
                     WHERE o.agendamento_origem_id = a.id
-                      AND o.status = 'pendente'
+                      AND o.agenda_id = :agenda_id
+                      AND o.status IN ('pendente', 'recusada', 'expirada')
               )
             ORDER BY ag.data_consulta ASC, ag.hora_inicio ASC, p.preferencial DESC, a.criado_em ASC
             LIMIT 1
             FOR UPDATE
         ");
         $candidateStatement->execute([
+            'agenda_id' => $schedule['id'],
             'data_consulta' => $schedule['data_consulta'],
             'especialidade_id' => $schedule['especialidade_id'],
             'medico_id' => $schedule['medico_id'],

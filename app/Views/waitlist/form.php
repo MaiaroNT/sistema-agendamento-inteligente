@@ -5,7 +5,7 @@
         <main class="col-lg-10 page-shell px-4">
             <div class="mb-4">
                 <h1 class="h3 mb-1"><?= e($title) ?></h1>
-                <p class="text-muted mb-0">Informe paciente, data e especialidade. Os horários ofertados seguem a agenda cadastrada do médico.</p>
+                <p class="text-muted mb-0">Informe paciente, especialidade e a partir de qual data ele deseja atendimento. Os horários ofertados seguem a agenda cadastrada do médico.</p>
             </div>
 
             <form class="card" method="post" action="<?= e(url($action)) ?>">
@@ -47,8 +47,14 @@
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label" for="data_desejada">Data desejada</label>
+                            <label class="form-label" for="data_desejada">Atendimento a partir de</label>
                             <input class="form-control" id="data_desejada" type="date" name="data_desejada" value="<?= e(old('data_desejada')) ?>" required>
+                            <small class="text-muted">O paciente poderá ser chamado para esta data ou para datas posteriores compatíveis.</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="data_limite">Atendimento até</label>
+                            <input class="form-control" id="data_limite" type="date" name="data_limite" value="<?= e(old('data_limite')) ?>">
+                            <small class="text-muted">Opcional. Após essa data, a solicitação vence automaticamente.</small>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label" for="prioridade_manual">Prioridade manual</label>

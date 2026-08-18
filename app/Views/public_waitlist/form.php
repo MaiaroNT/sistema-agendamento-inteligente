@@ -4,7 +4,7 @@
             <div class="col-lg-9">
                 <div class="mb-4">
                     <h1 class="h3 mb-1">Entrar na Fila de Espera</h1>
-                    <p class="text-muted mb-0">Informe seus dados e a especialidade desejada. A clínica oferece a vaga conforme a agenda do médico.</p>
+                    <p class="text-muted mb-0">Informe seus dados, especialidade e a partir de qual data deseja atendimento. A clínica oferece a vaga conforme a agenda do médico.</p>
                 </div>
 
                 <form class="card" method="post" action="<?= e(url('entrar-fila')) ?>">
@@ -55,8 +55,14 @@
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="data_desejada">Data desejada</label>
+                                <label class="form-label" for="data_desejada">Atendimento a partir de</label>
                                 <input class="form-control" id="data_desejada" type="date" name="data_desejada" value="<?= e(old('data_desejada')) ?>" required>
+                                <small class="text-muted">Você poderá receber ofertas para esta data ou para datas posteriores compatíveis.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="data_limite">Atendimento até</label>
+                                <input class="form-control" id="data_limite" type="date" name="data_limite" value="<?= e(old('data_limite')) ?>">
+                                <small class="text-muted">Opcional. Após essa data, sua solicitação sai automaticamente da fila.</small>
                             </div>
                             <div class="col-md-6" data-doctor-flexibility>
                                 <div class="form-check">

@@ -44,6 +44,12 @@ class ReportController extends Controller
             'doctors' => Doctor::active(),
             'specialties' => Specialty::active(),
             'summary' => Report::appointmentSummary($filters),
+            'statusBreakdown' => Report::appointmentStatusBreakdown($filters),
+            'originBreakdown' => Report::appointmentOriginBreakdown($filters),
+            'doctorPerformance' => Report::appointmentDoctorPerformance($filters),
+            'cancelledAppointments' => Report::appointmentsByStatus($filters, 'cancelado'),
+            'completedAppointments' => Report::appointmentsByStatus($filters, 'concluido'),
+            'noShowAppointments' => Report::appointmentsByStatus($filters, 'faltou'),
             'appointments' => $appointments,
         ]);
     }
@@ -62,15 +68,21 @@ class ReportController extends Controller
         $offers = Report::offers($filters);
 
         if (($_GET['export'] ?? '') === 'csv') {
-            $rows = [['Tipo', 'Paciente', 'Especialidade', 'Médico', 'Data', 'Status', 'Enviado em', 'Prazo resposta']];
+            $rows = [['Tipo', 'Paciente', 'Especialidade', 'Médico', 'Atendimento a partir de/Data da vaga', 'Status', 'Enviado em', 'Prazo resposta']];
 
             foreach ($items as $item) {
+                $period = 'A partir de ' . date('d/m/Y', strtotime($item['data_desejada']));
+
+                if (!empty($item['data_limite'])) {
+                    $period .= ' ate ' . date('d/m/Y', strtotime($item['data_limite']));
+                }
+
                 $rows[] = [
                     'Fila',
                     $item['paciente'],
                     $item['especialidade'],
                     $item['medico'] ?? 'Qualquer médico',
-                    date('d/m/Y', strtotime($item['data_desejada'])),
+                    $period,
                     $item['status'],
                     '',
                     '',

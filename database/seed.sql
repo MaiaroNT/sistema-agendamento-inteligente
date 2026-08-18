@@ -231,26 +231,26 @@ FROM agendas ag
 WHERE ag.status = 'agendado';
 
 INSERT INTO fila_espera
-    (id, paciente_id, especialidade_id, medico_id, data_desejada, hora_inicio, hora_fim, aceita_outro_medico, status, prioridade_manual)
+    (id, paciente_id, especialidade_id, medico_id, data_desejada, data_limite, hora_inicio, hora_fim, aceita_outro_medico, status, prioridade_manual)
 VALUES
-(1, 1, 1, 1, '2026-06-15', NULL, NULL, 1, 'aguardando', 0),
-(2, 5, 1, 1, '2026-06-15', NULL, NULL, 1, 'aguardando', 0),
-(3, 7, 4, NULL, '2026-06-16', NULL, NULL, 1, 'aguardando', 0),
-(4, 13, 3, 2, '2026-06-17', NULL, NULL, 1, 'aguardando', 0),
-(5, 18, 8, 7, '2026-06-18', NULL, NULL, 0, 'aguardando', 0),
-(6, 23, 6, 5, '2026-06-19', NULL, NULL, 1, 'aguardando', 0),
-(7, 28, 7, 6, '2026-06-22', NULL, NULL, 1, 'aguardando', 0),
-(8, 33, 2, 1, '2026-06-23', NULL, NULL, 1, 'aguardando', 0),
-(9, 2, 5, 4, '2026-06-24', NULL, NULL, 1, 'aguardando', 0),
-(10, 3, 1, NULL, '2026-06-25', NULL, NULL, 1, 'aguardando', 0),
-(11, 4, 2, NULL, '2026-06-26', NULL, NULL, 1, 'aguardando', 0),
-(12, 6, 3, 8, '2026-06-29', NULL, NULL, 1, 'aguardando', 0),
-(13, 8, 4, 3, '2026-06-30', NULL, NULL, 1, 'aguardando', 0),
-(14, 9, 8, NULL, '2026-07-01', NULL, NULL, 1, 'aguardando', 0),
-(15, 10, 1, 2, '2026-07-02', NULL, NULL, 1, 'ofertado', 0),
-(16, 11, 4, 3, '2026-07-03', NULL, NULL, 1, 'agendado', 0),
-(17, 12, 6, 5, '2026-07-06', NULL, NULL, 1, 'cancelado', 0),
-(18, 14, 7, NULL, '2026-07-07', NULL, NULL, 1, 'aguardando', 0);
+(1, 1, 1, 1, '2026-06-15', '2026-06-30', NULL, NULL, 1, 'aguardando', 0),
+(2, 5, 1, 1, '2026-06-15', '2026-07-10', NULL, NULL, 1, 'aguardando', 0),
+(3, 7, 4, NULL, '2026-06-16', NULL, NULL, NULL, 1, 'aguardando', 0),
+(4, 13, 3, 2, '2026-06-17', '2026-07-05', NULL, NULL, 1, 'aguardando', 0),
+(5, 18, 8, 7, '2026-06-18', '2026-07-18', NULL, NULL, 0, 'aguardando', 0),
+(6, 23, 6, 5, '2026-06-19', NULL, NULL, NULL, 1, 'aguardando', 0),
+(7, 28, 7, 6, '2026-06-22', '2026-07-22', NULL, NULL, 1, 'aguardando', 0),
+(8, 33, 2, 1, '2026-06-23', '2026-07-15', NULL, NULL, 1, 'aguardando', 0),
+(9, 2, 5, 4, '2026-06-24', NULL, NULL, NULL, 1, 'aguardando', 0),
+(10, 3, 1, NULL, '2026-06-25', '2026-07-25', NULL, NULL, 1, 'aguardando', 0),
+(11, 4, 2, NULL, '2026-06-26', '2026-07-26', NULL, NULL, 1, 'aguardando', 0),
+(12, 6, 3, 8, '2026-06-29', NULL, NULL, NULL, 1, 'aguardando', 0),
+(13, 8, 4, 3, '2026-06-30', '2026-07-30', NULL, NULL, 1, 'aguardando', 0),
+(14, 9, 8, NULL, '2026-07-01', '2026-07-01', NULL, NULL, 1, 'aguardando', 0),
+(15, 10, 1, 2, '2026-07-02', '2026-07-20', NULL, NULL, 1, 'ofertado', 0),
+(16, 11, 4, 3, '2026-07-03', '2026-07-31', NULL, NULL, 1, 'agendado', 0),
+(17, 12, 6, 5, '2026-07-06', '2026-08-06', NULL, NULL, 1, 'aguardando', 0),
+(18, 14, 7, NULL, '2026-07-07', NULL, NULL, NULL, 1, 'aguardando', 0);
 
 SELECT id INTO @agenda_oferta_pendente
 FROM agendas
@@ -291,6 +291,8 @@ VALUES
 ('fila_espera', 16, 11, @agenda_oferta_aceita, NULL, 'oferta-demo-aceita', 'aceita', DATE_ADD(NOW(), INTERVAL 15 MINUTE), NOW(), 'Oferta aceita pela fila de espera.'),
 ('fila_espera', 17, 12, @agenda_oferta_recusada, NULL, 'oferta-demo-recusada', 'recusada', DATE_ADD(NOW(), INTERVAL 15 MINUTE), NOW(), 'Oferta recusada pela fila de espera.'),
 ('fila_espera', 14, 9, @agenda_oferta_expirada, NULL, 'oferta-demo-expirada', 'expirada', DATE_SUB(NOW(), INTERVAL 5 MINUTE), NULL, 'Oferta expirada por falta de resposta.');
+
+UPDATE fila_espera SET status = 'aguardando' WHERE id IN (14, 17);
 
 INSERT INTO logs_sistema (usuario_id, acao, descricao, criado_em) VALUES
 (1, 'login', 'Administrador acessou o painel administrativo.', NOW()),

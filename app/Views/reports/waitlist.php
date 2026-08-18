@@ -41,7 +41,7 @@
                             <label class="form-label" for="status_fila">Status fila</label>
                             <select class="form-select" id="status_fila" name="status_fila">
                                 <option value="">Todos</option>
-                                <?php foreach (['aguardando', 'ofertado', 'agendado', 'cancelado'] as $status): ?>
+                                <?php foreach (['aguardando', 'ofertado', 'agendado', 'vencido', 'cancelado'] as $status): ?>
                                     <option value="<?= e($status) ?>" <?= ($filters['status_fila'] ?? '') === $status ? 'selected' : '' ?>><?= e(status_label($status)) ?></option>
                                 <?php endforeach; ?>
                             </select>
@@ -82,6 +82,9 @@
                 <div class="col-sm-6 col-xl-2">
                     <div class="card stat-card"><div class="card-body"><span class="text-muted small">Expiradas</span><div class="display-6 fw-semibold"><?= e($summary['expiradas']) ?></div></div></div>
                 </div>
+                <div class="col-sm-6 col-xl-2">
+                    <div class="card stat-card"><div class="card-body"><span class="text-muted small">Vencidas</span><div class="display-6 fw-semibold"><?= e($summary['vencido']) ?></div></div></div>
+                </div>
             </div>
 
             <div class="row g-4">
@@ -96,7 +99,7 @@
                                     <tr>
                                         <th>Paciente</th>
                                         <th>Especialidade</th>
-                                        <th>Data desejada</th>
+                                        <th>Atendimento</th>
                                         <th>Status</th>
                                     </tr>
                                 </thead>
@@ -114,7 +117,12 @@
                                                 <?= e($item['especialidade']) ?><br>
                                                 <small class="text-muted"><?= e($item['medico'] ?? 'Qualquer médico') ?></small>
                                             </td>
-                                            <td><?= e(date('d/m/Y', strtotime($item['data_desejada']))) ?></td>
+                                            <td>
+                                                A partir de <?= e(date('d/m/Y', strtotime($item['data_desejada']))) ?>
+                                                <?php if (!empty($item['data_limite'])): ?>
+                                                    <br><small class="text-muted">Até <?= e(date('d/m/Y', strtotime($item['data_limite']))) ?></small>
+                                                <?php endif; ?>
+                                            </td>
                                             <td><span class="badge <?= e(status_badge_class($item['status'])) ?>"><?= e(status_label($item['status'])) ?></span></td>
                                         </tr>
                                     <?php endforeach; ?>

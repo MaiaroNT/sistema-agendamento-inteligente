@@ -12,8 +12,12 @@ class Patient
         $params = [];
 
         if (!empty($filters['q'])) {
-            $sql .= " AND (nome LIKE :q OR cpf LIKE :q OR email LIKE :q OR telefone LIKE :q)";
-            $params['q'] = '%' . $filters['q'] . '%';
+            $sql .= " AND (nome LIKE :q_nome OR cpf LIKE :q_cpf OR email LIKE :q_email OR telefone LIKE :q_telefone)";
+            $search = '%' . $filters['q'] . '%';
+            $params['q_nome'] = $search;
+            $params['q_cpf'] = $search;
+            $params['q_email'] = $search;
+            $params['q_telefone'] = $search;
         }
 
         if (($filters['preferencial'] ?? null) !== null && $filters['preferencial'] !== '') {

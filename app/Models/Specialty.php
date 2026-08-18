@@ -12,8 +12,10 @@ class Specialty
         $params = [];
 
         if (!empty($filters['q'])) {
-            $sql .= ' AND (nome LIKE :q OR descricao LIKE :q)';
-            $params['q'] = '%' . $filters['q'] . '%';
+            $sql .= ' AND (nome LIKE :q_nome OR descricao LIKE :q_descricao)';
+            $search = '%' . $filters['q'] . '%';
+            $params['q_nome'] = $search;
+            $params['q_descricao'] = $search;
         }
 
         if (!empty($filters['status'])) {

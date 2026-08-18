@@ -6,7 +6,7 @@ MVP em PHP puro, MySQL, HTML5, CSS3, JavaScript e Bootstrap 5 para gerenciamento
 
 O sistema resolve o problema de horários ociosos em clínicas e consultórios. Quando uma consulta é cancelada, a vaga volta para a agenda e o sistema busca um paciente compatível na fila de espera ou uma consulta futura que possa ser antecipada.
 
-O diferencial do MVP é a fila inteligente com prioridade por paciente preferencial, ordem de entrada, especialidade, médico, data e horário. A oferta gerada possui prazo de resposta e pode ser aceita ou recusada pelo paciente em uma página pública.
+O diferencial do MVP é a fila inteligente com prioridade por paciente preferencial, ordem de entrada, especialidade, médico e janela de atendimento solicitada pelo paciente. A oferta gerada possui prazo de resposta e pode ser aceita ou recusada pelo paciente em uma página pública.
 
 ## Requisitos do TCC atendidos
 
@@ -54,7 +54,7 @@ Relacionamento muitos-para-muitos:
 
 - Administrador: gerencia todo o painel.
 - Atendente: opera pacientes, agenda, cancelamentos e fila, sem gerenciar usuários.
-- Paciente/público: consulta horários, solicita agendamento, busca suas consultas por CPF, cancela pelo site, entra na fila e responde ofertas.
+- Paciente/público: consulta horários, solicita agendamento, busca suas consultas e fila por CPF, cancela pelo site, entra na fila e responde ofertas.
 
 ## Como executar no XAMPP
 
@@ -67,6 +67,10 @@ Relacionamento muitos-para-muitos:
 O arquivo `database/seed.sql` limpa as tabelas do projeto e cria um cenário pronto para apresentação. Use apenas em ambiente de teste.
 
 Se você importou o banco antes dos módulos de reagendamento/cancelamento público, execute também `database/update_reagendamento.sql`.
+
+Se você já possui uma base criada antes da separação dos status da fila, execute `database/update_fila_espera_status.sql`.
+
+Se você já possui uma base criada antes da proteção contra força bruta no login e na consulta pública por CPF, execute também `database/update_rate_limit.sql`.
 
 Login inicial:
 
@@ -111,7 +115,7 @@ Use este roteiro para apresentar o diferencial do sistema de forma objetiva.
 9. Cancele uma consulta agendada para liberar uma vaga.
 10. Explique que o sistema tenta chamar automaticamente um paciente da fila ou antecipar uma consulta futura compatível.
 11. Acesse `Fila de espera` e mostre a chamada em andamento, o prazo de resposta e o link público da oferta.
-12. Mostre que o sistema escolhe o paciente compatível considerando preferencial, ordem de entrada, médico, especialidade, data e horário.
+12. Mostre que o sistema escolhe o paciente compatível considerando preferencial, ordem de entrada, médico, especialidade e janela de atendimento solicitada.
 13. Abra o link público da oferta gerada.
 14. Clique em `Aceitar vaga` para demonstrar o agendamento automático pela fila.
 15. Volte para `Agenda` e mostre a vaga agora como agendada.
@@ -130,7 +134,8 @@ Use este roteiro para apresentar o diferencial do sistema de forma objetiva.
 - Agendamento pelo painel.
 - Agendamento pelo site público.
 - Consulta de agendamentos por CPF.
-- Cancelamento público por CPF.
+- Consulta pública por CPF exibindo agendamentos e solicitações na fila de espera.
+- Cancelamento público de consulta e de entrada ativa na fila por CPF.
 - Chamada automática da fila após cancelamento.
 - Aceite de oferta pelo link público.
 - Recusa de oferta pelo link público.
@@ -149,7 +154,7 @@ O `seed.sql` cria:
 - horários disponíveis, agendados, concluídos e cancelados;
 - consultas de origem painel e fila;
 - fila de espera com pacientes compatíveis para demonstrar prioridade;
-- histórico de oferta aceita e recusada para os relatórios.
+- histórico de ofertas aceitas, recusadas e expiradas para os relatórios.
 
 ## Entrega atual
 
@@ -167,14 +172,14 @@ O `seed.sql` cria:
 - Módulo de agenda com criação, edição, listagem e exclusão de horários.
 - Marcação de consultas em horários disponíveis.
 - Cancelamento de consultas liberando automaticamente a vaga na agenda.
-- Fila inteligente com cadastro de entrada, chamada automática após cancelamento, processamento manual opcional e geração de oferta.
+- Fila inteligente com cadastro de entrada, data inicial, data limite opcional, chamada automática após cancelamento, processamento manual opcional e geração de oferta dentro da janela desejada pelo paciente.
 - Consulta pública de horários disponíveis por data, médico e especialidade.
 - Solicitação pública de agendamento em vaga disponível.
 - Página pública para paciente entrar na fila de espera.
 - Página pública para aceitar ou recusar uma oferta de vaga.
-- Página pública `Minhas consultas` para paciente consultar e cancelar agendamento por CPF.
+- Página pública `Minhas consultas` para paciente consultar agendamentos, acompanhar fila de espera e cancelar consulta ou solicitação ativa por CPF.
 - Relatório de consultas por período, médico, especialidade e status.
-- Relatório de fila de espera com aguardando, ofertas aceitas, recusadas e expiradas.
+- Relatório de fila de espera com pacientes aguardando, ofertados, agendados, vencidos e ofertas aceitas, recusadas e expiradas. Recusas e expirações de oferta mantêm o paciente aguardando novas vagas compatíveis.
 - Relatório de logs do sistema com ações administrativas e públicas relevantes.
 - Exportação CSV dos relatórios filtrados.
 - Finalização de consulta como concluída ou falta diretamente pela agenda.

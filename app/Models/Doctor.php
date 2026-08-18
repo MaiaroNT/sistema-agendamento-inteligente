@@ -23,8 +23,12 @@ class Doctor
         $params = [];
 
         if (!empty($filters['q'])) {
-            $sql .= " AND (m.nome LIKE :q OR m.crm LIKE :q OR m.email LIKE :q OR m.telefone LIKE :q)";
-            $params['q'] = '%' . $filters['q'] . '%';
+            $sql .= " AND (m.nome LIKE :q_nome OR m.crm LIKE :q_crm OR m.email LIKE :q_email OR m.telefone LIKE :q_telefone)";
+            $search = '%' . $filters['q'] . '%';
+            $params['q_nome'] = $search;
+            $params['q_crm'] = $search;
+            $params['q_email'] = $search;
+            $params['q_telefone'] = $search;
         }
 
         if (!empty($filters['status'])) {

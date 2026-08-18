@@ -110,10 +110,11 @@ CREATE TABLE fila_espera (
     especialidade_id INT NOT NULL,
     medico_id INT NULL,
     data_desejada DATE NOT NULL,
+    data_limite DATE NULL,
     hora_inicio TIME NULL,
     hora_fim TIME NULL,
     aceita_outro_medico TINYINT(1) NOT NULL DEFAULT 1,
-    status ENUM('aguardando', 'ofertado', 'agendado', 'cancelado') NOT NULL DEFAULT 'aguardando',
+    status ENUM('aguardando', 'ofertado', 'agendado', 'cancelado', 'recusado', 'expirado', 'vencido') NOT NULL DEFAULT 'aguardando',
     prioridade_manual INT NOT NULL DEFAULT 0,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_fila_paciente FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
@@ -147,4 +148,14 @@ CREATE TABLE logs_sistema (
     descricao TEXT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_logs_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
+
+CREATE TABLE tentativas_acesso (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    chave VARCHAR(150) NOT NULL,
+    tentativas INT NOT NULL DEFAULT 1,
+    primeira_tentativa TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ultima_tentativa TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    bloqueado_ate DATETIME NULL,
+    UNIQUE KEY uq_tentativas_chave (chave)
 );

@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <title>Manual do Sistema FilaClin</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 18mm 16mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: #1f2937;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11.5pt;
+            line-height: 1.5;
+            background: #ffffff;
+        }
+
+        h1, h2, h3 {
+            color: #0f172a;
+            line-height: 1.2;
+            margin: 0 0 10px;
+        }
+
+        h1 {
+            font-size: 28pt;
+        }
+
+        h2 {
+            font-size: 17pt;
+            margin-top: 28px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #d8dee8;
+        }
+
+        h3 {
+            font-size: 13pt;
+            margin-top: 18px;
+        }
+
+        p {
+            margin: 0 0 10px;
+        }
+
+        ul, ol {
+            margin-top: 6px;
+            padding-left: 22px;
+        }
+
+        li {
+            margin-bottom: 5px;
+        }
+
+        code {
+            padding: 1px 4px;
+            border-radius: 4px;
+            background: #eef2f7;
+            color: #0f172a;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 10pt;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 18px;
+            font-size: 10.5pt;
+        }
+
+        th, td {
+            padding: 8px 9px;
+            border: 1px solid #d8dee8;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #0f172a;
+            text-align: left;
+        }
+
+        .cover {
+            min-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            page-break-after: always;
+        }
+
+        .brand {
+            color: #2563eb;
+            font-size: 16pt;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .subtitle {
+            max-width: 620px;
+            color: #475569;
+            font-size: 14pt;
+            margin-top: 8px;
+        }
+
+        .meta {
+            margin-top: 36px;
+            color: #475569;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 22px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 9px;
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            color: #1d4ed8;
+            background: #eff6ff;
+            font-size: 10pt;
+            font-weight: 700;
+        }
+
+        .note {
+            padding: 12px 14px;
+            border-left: 4px solid #2563eb;
+            background: #eff6ff;
+            margin: 12px 0 16px;
+        }
+
+        .warning {
+            padding: 12px 14px;
+            border-left: 4px solid #f59e0b;
+            background: #fffbeb;
+            margin: 12px 0 16px;
+        }
+
+        .section {
+            page-break-inside: avoid;
+        }
+
+        .toc ol {
+            columns: 2;
+            column-gap: 34px;
+        }
+
+        .flow {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 12px 0 18px;
+        }
+
+        .flow div {
+            padding: 10px;
+            border: 1px solid #d8dee8;
+            border-radius: 8px;
+            background: #f8fafc;
+            font-size: 10pt;
+            min-height: 70px;
+        }
+
+        .flow strong {
+            display: block;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        .small {
+            color: #64748b;
+            font-size: 10pt;
+        }
+    </style>
+</head>
+<body>
+    <section class="cover">
+        <div class="brand">FilaClin</div>
+        <h1>Manual de Utilização e Documentação Funcional</h1>
+        <p class="subtitle">Sistema Web de Fila Inteligente para Clínicas e Consultórios</p>
+        <div class="badge-row">
+            <span class="badge">PHP puro</span>
+            <span class="badge">MySQL</span>
+            <span class="badge">MVC simples</span>
+            <span class="badge">Bootstrap 5</span>
+            <span class="badge">TCC ADS</span>
+        </div>
+        <div class="meta">
+            <p><strong>Finalidade:</strong> orientar instalação, configuração, uso operacional e demonstração do sistema.</p>
+            <p><strong>Versão do documento:</strong> 1.0</p>
+            <p><strong>Data:</strong> 30/05/2026</p>
+        </div>
+    </section>
+
+    <section class="toc">
+        <h2>Sumário</h2>
+        <ol>
+            <li>Apresentação do sistema</li>
+            <li>Objetivo do projeto</li>
+            <li>Requisitos atendidos</li>
+            <li>Arquitetura e tecnologias</li>
+            <li>Modelo de banco de dados</li>
+            <li>Perfis de acesso</li>
+            <li>Instalação e execução</li>
+            <li>Site público</li>
+            <li>Painel administrativo</li>
+            <li>Cadastros</li>
+            <li>Agenda</li>
+            <li>Fila inteligente</li>
+            <li>E-mail e notificações</li>
+            <li>Relatórios e logs</li>
+            <li>Passo a passo de utilização</li>
+            <li>Roteiro de demonstração</li>
+            <li>Checklist de testes</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>1. Apresentação do Sistema</h2>
+        <p>O <strong>FilaClin</strong> é um sistema web para clínicas e consultórios que centraliza agendamento de consultas, cadastro de pacientes, médicos, especialidades, unidades de atendimento, agenda médica e fila de espera inteligente.</p>
+        <p>O sistema possui duas áreas principais: o <strong>site público</strong>, utilizado pelo paciente, e o <strong>painel administrativo</strong>, utilizado pela equipe da clínica.</p>
+        <div class="note">
+            <strong>Diferencial do projeto:</strong> quando uma consulta é cancelada, a vaga liberada pode ser oferecida automaticamente a pacientes compatíveis na fila de espera ou a pacientes com consultas futuras que possam ser antecipadas.
+        </div>
+    </section>
+
+    <section>
+        <h2>2. Objetivo do Projeto</h2>
+        <p>O objetivo é reduzir horários ociosos na agenda da clínica e melhorar a organização do atendimento. O sistema permite que pacientes solicitem agendamento, acompanhem consultas por CPF, entrem na fila de espera e respondam ofertas de vagas pelo próprio site.</p>
+        <p>Para a equipe administrativa, o sistema oferece cadastros, agenda, cancelamento, processamento inteligente da fila e relatórios úteis para acompanhamento operacional.</p>
+    </section>
+
+    <section>
+        <h2>3. Requisitos do TCC Atendidos</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Requisito</th>
+                    <th>Como foi atendido</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Mínimo de 6 tabelas</td>
+                    <td>O banco possui 11 tabelas principais.</td>
+                </tr>
+                <tr>
+                    <td>Mínimo de 6 cadastros</td>
+                    <td>Usuários, pacientes, médicos, especialidades, unidades, agenda, agendamentos e fila.</td>
+                </tr>
+                <tr>
+                    <td>Relacionamento M:N</td>
+                    <td>Médicos e especialidades por meio de <code>medico_especialidade</code>.</td>
+                </tr>
+                <tr>
+                    <td>Controle de acesso</td>
+                    <td>Login com perfis administrador e atendente.</td>
+                </tr>
+                <tr>
+                    <td>Site público</td>
+                    <td>Consulta de horários, agendamento, fila, minhas consultas e ofertas.</td>
+                </tr>
+                <tr>
+                    <td>Relatórios</td>
+                    <td>Consultas, fila de espera/ofertas e logs do sistema.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>4. Arquitetura e Tecnologias</h2>
+        <p>O sistema foi construído em PHP puro, sem framework, usando uma estrutura MVC simples para manter organização e clareza.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Camada</th>
+                    <th>Descrição</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>public/index.php</code></td>
+                    <td>Front controller da aplicação.</td>
+                </tr>
+                <tr>
+                    <td><code>routes/web.php</code></td>
+                    <td>Arquivo central de rotas públicas e administrativas.</td>
+                </tr>
+                <tr>
+                    <td><code>app/Core</code></td>
+                    <td>Base de autenticação, banco, controller e roteador.</td>
+                </tr>
+                <tr>
+                    <td><code>app/Controllers</code></td>
+                    <td>Recebem requisições e coordenam regras de tela.</td>
+                </tr>
+                <tr>
+                    <td><code>app/Models</code></td>
+                    <td>Acesso ao banco com PDO e prepared statements.</td>
+                </tr>
+                <tr>
+                    <td><code>app/Views</code></td>
+                    <td>Telas HTML/PHP usando Bootstrap 5.</td>
+                </tr>
+            </tbody>
+        </table>
+        <p><strong>Tecnologias:</strong> PHP, MySQL/MariaDB, HTML5, CSS3, JavaScript, Bootstrap 5 e PDO.</p>
+    </section>
+
+    <section>
+        <h2>5. Modelo de Banco de Dados</h2>
+        <p>O banco principal chama-se <code>fila_inteligente</code>.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tabela</th>
+                    <th>Finalidade</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td><code>usuarios</code></td><td>Usuários administrativos e atendentes.</td></tr>
+                <tr><td><code>pacientes</code></td><td>Dados pessoais e contato dos pacientes.</td></tr>
+                <tr><td><code>medicos</code></td><td>Cadastro dos médicos.</td></tr>
+                <tr><td><code>especialidades</code></td><td>Áreas de atendimento.</td></tr>
+                <tr><td><code>medico_especialidade</code></td><td>Relacionamento M:N entre médicos e especialidades.</td></tr>
+                <tr><td><code>unidades</code></td><td>Clínicas, salas ou unidades de atendimento.</td></tr>
+                <tr><td><code>agendas</code></td><td>Horários disponíveis, agendados, cancelados e concluídos.</td></tr>
+                <tr><td><code>agendamentos</code></td><td>Consultas marcadas para pacientes.</td></tr>
+                <tr><td><code>fila_espera</code></td><td>Solicitações de pacientes aguardando vaga.</td></tr>
+                <tr><td><code>ofertas_vaga</code></td><td>Ofertas enviadas ao paciente para aceitar ou recusar vaga.</td></tr>
+                <tr><td><code>logs_sistema</code></td><td>Registro de ações administrativas e públicas.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>6. Perfis de Acesso</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Perfil</th>
+                    <th>Permissões principais</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Administrador</td>
+                    <td>Gerencia usuários, médicos, especialidades, pacientes, unidades, agenda, fila, relatórios e logs.</td>
+                </tr>
+                <tr>
+                    <td>Atendente</td>
+                    <td>Opera pacientes, agenda, agendamentos, cancelamentos e fila de espera. Não gerencia usuários nem cadastros estruturais restritos.</td>
+                </tr>
+                <tr>
+                    <td>Paciente/Público</td>
+                    <td>Consulta horários, agenda consulta, consulta por CPF, cancela consulta, entra na fila, acompanha fila e responde ofertas.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="page-break">
+        <h2>7. Instalação e Execução</h2>
+        <h3>7.1 Pré-requisitos</h3>
+        <ul>
+            <li>XAMPP com Apache e MySQL ativos.</li>
+            <li>PHP habilitado no ambiente local.</li>
+            <li>Navegador web atualizado.</li>
+        </ul>
+
+        <h3>7.2 Importação do banco</h3>
+        <ol>
+            <li>Abra o phpMyAdmin.</li>
+            <li>Importe o arquivo <code>database/schema.sql</code>.</li>
+            <li>Depois importe o arquivo <code>database/seed.sql</code>.</li>
+        </ol>
+        <p>O arquivo <code>schema.sql</code> cria o banco e as tabelas. O arquivo <code>seed.sql</code> limpa e preenche a base com dados fictícios de demonstração.</p>
+
+        <div class="warning">
+            <strong>Atenção:</strong> o <code>seed.sql</code> apaga os dados das tabelas do sistema antes de inserir a massa de demonstração. Use apenas em ambiente de teste ou apresentação.
+        </div>
+
+        <h3>7.3 Acesso ao sistema</h3>
+        <p>Após importar o banco, acesse:</p>
+        <p><code>http://localhost/sistema-agendamento/public/</code></p>
+
+        <h3>7.4 Usuários de teste</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Perfil</th>
+                    <th>E-mail</th>
+                    <th>Senha</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Administrador</td><td><code>admin@filaclin.test</code></td><td><code>123456</code></td></tr>
+                <tr><td>Atendente</td><td><code>atendente@filaclin.test</code></td><td><code>123456</code></td></tr>
+                <tr><td>Recepção</td><td><code>recepcao@filaclin.test</code></td><td><code>123456</code></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>8. Site Público</h2>
+        <p>O site público é voltado ao paciente e apresenta o sistema, permite consulta de horários, agendamento, acompanhamento por CPF e entrada na fila de espera.</p>
+
+        <h3>Funcionalidades públicas</h3>
+        <ul>
+            <li>Página inicial de apresentação comercial do FilaClin.</li>
+            <li>Consulta de horários disponíveis por data, unidade, médico e especialidade.</li>
+            <li>Agendamento público em vaga disponível.</li>
+            <li>Consulta de agendamentos por CPF.</li>
+            <li>Cancelamento de consulta ativa por CPF.</li>
+            <li>Entrada na fila de espera quando não houver vaga adequada.</li>
+            <li>Acompanhamento da fila de espera em “Minhas consultas”.</li>
+            <li>Cancelamento de solicitação ativa na fila por CPF.</li>
+            <li>Página pública para aceitar ou recusar oferta de vaga.</li>
+            <li>Botão fixo de WhatsApp para contato comercial.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>9. Painel Administrativo</h2>
+        <p>O painel é acessado pela rota <code>/login</code> e exige autenticação. Após login, o usuário visualiza o painel administrativo com resumo operacional da clínica.</p>
+        <p>Quando o usuário logado retorna ao site público, o topo exibe o botão <strong>Acessar painel</strong>, facilitando o retorno à área administrativa.</p>
+
+        <h3>Principais áreas do painel</h3>
+        <ul>
+            <li>Painel administrativo com indicadores.</li>
+            <li>Pacientes.</li>
+            <li>Agenda.</li>
+            <li>Fila de espera.</li>
+            <li>Médicos, especialidades, unidades e usuários para administradores.</li>
+            <li>Relatórios e logs.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>10. Cadastros</h2>
+        <p>Os cadastros permitem manter a base do sistema organizada. As telas principais possuem filtros de busca para facilitar uso pela clínica.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Cadastro</th>
+                    <th>Observações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Pacientes</td><td>Nome, CPF, telefone, e-mail, data de nascimento, preferencial e observações.</td></tr>
+                <tr><td>Médicos</td><td>Nome, CRM, contato, status e vínculo com especialidades.</td></tr>
+                <tr><td>Especialidades</td><td>Áreas de atendimento usadas por médicos, agenda e fila.</td></tr>
+                <tr><td>Unidades</td><td>Nome, sala, endereço, bairro, cidade e telefone.</td></tr>
+                <tr><td>Usuários</td><td>Administradores e atendentes, com controle de status.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="page-break">
+        <h2>11. Agenda</h2>
+        <p>A agenda é o centro operacional da clínica. Ela controla horários por médico, especialidade, unidade, data e duração.</p>
+
+        <h3>Status da agenda</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Descrição</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Disponível</td><td>Horário livre para agendamento ou oferta.</td></tr>
+                <tr><td>Agendado</td><td>Horário ocupado por consulta ativa.</td></tr>
+                <tr><td>Cancelado</td><td>Horário marcado como cancelado.</td></tr>
+                <tr><td>Concluído</td><td>Consulta encerrada pela equipe.</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Geração em lote</h3>
+        <p>O sistema permite gerar horários em lote, informando médico, especialidade, unidade, período, dias da semana, horário inicial, horário final e duração. Isso evita criar horário por horário manualmente.</p>
+
+        <h3>Cancelamento de consulta</h3>
+        <p>Ao cancelar uma consulta ativa, o sistema libera a vaga e tenta chamar automaticamente um paciente compatível da fila de espera ou antecipar uma consulta futura.</p>
+    </section>
+
+    <section>
+        <h2>12. Fila Inteligente</h2>
+        <p>A fila inteligente é o principal diferencial do FilaClin. Ela busca preencher vagas canceladas com pacientes compatíveis.</p>
+
+        <h3>Dados considerados na fila</h3>
+        <ul>
+            <li>Paciente.</li>
+            <li>Especialidade desejada.</li>
+            <li>Médico desejado ou qualquer médico compatível.</li>
+            <li>Data inicial de atendimento.</li>
+            <li>Data limite opcional.</li>
+            <li>Prioridade por paciente preferencial.</li>
+            <li>Ordem de entrada na fila.</li>
+        </ul>
+
+        <h3>Regra de compatibilidade</h3>
+        <p>Uma vaga pode ser ofertada quando:</p>
+        <ul>
+            <li>a especialidade é igual à solicitada;</li>
+            <li>o médico é compatível com a escolha do paciente;</li>
+            <li>a data da vaga está dentro da janela informada pelo paciente;</li>
+            <li>a entrada da fila está ativa;</li>
+            <li>não existe oferta pendente para a mesma vaga.</li>
+        </ul>
+
+        <div class="flow">
+            <div><strong>1. Cancelamento</strong>A consulta é cancelada e a vaga fica disponível.</div>
+            <div><strong>2. Busca</strong>O sistema procura paciente compatível na fila.</div>
+            <div><strong>3. Oferta</strong>É criada oferta com prazo de 15 minutos.</div>
+            <div><strong>4. Resposta</strong>Paciente aceita, recusa ou deixa expirar.</div>
+        </div>
+
+        <h3>Resposta do paciente</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Situação</th>
+                    <th>Resultado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Aceita</td>
+                    <td>A consulta é agendada automaticamente e a entrada da fila vira agendada.</td>
+                </tr>
+                <tr>
+                    <td>Recusa</td>
+                    <td>A oferta fica recusada no histórico, mas o paciente volta para aguardando novas vagas compatíveis. A mesma vaga não é ofertada novamente para ele.</td>
+                </tr>
+                <tr>
+                    <td>Expira</td>
+                    <td>A oferta fica expirada no histórico, mas o paciente volta para aguardando novas vagas compatíveis. A mesma vaga não é ofertada novamente para ele.</td>
+                </tr>
+                <tr>
+                    <td>Vence data limite</td>
+                    <td>A solicitação vira vencida e sai da fila ativa.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Antecipação de consulta</h3>
+        <p>Se não houver paciente compatível na fila, o sistema pode procurar uma consulta futura do mesmo médico e especialidade. O paciente recebe uma oferta para antecipar sua consulta. Se aceitar, a consulta é movida para a vaga liberada e o horário antigo volta a ficar disponível.</p>
+    </section>
+
+    <section>
+        <h2>13. E-mail e Notificações</h2>
+        <p>O sistema possui envio SMTP para ofertas da fila. A configuração é feita por arquivo local, sem expor senha no repositório.</p>
+        <ol>
+            <li>Ativar verificação em duas etapas na Conta Google.</li>
+            <li>Gerar uma senha de app no Gmail.</li>
+            <li>Copiar <code>config/mail.local.example.php</code> para <code>config/mail.local.php</code>.</li>
+            <li>Preencher usuário, senha de app, remetente e URL do sistema.</li>
+        </ol>
+        <div class="warning">
+            <strong>Segurança:</strong> o arquivo <code>config/mail.local.php</code> não deve ser enviado ao GitHub. Ele contém senha de app e está protegido pelo <code>.gitignore</code>.
+        </div>
+        <p>Se o envio falhar, a oferta continua válida e a falha é registrada nos logs do sistema.</p>
+    </section>
+
+    <section>
+        <h2>14. Relatórios e Logs</h2>
+        <h3>Relatório de consultas</h3>
+        <p>Permite consultar agendamentos por período, médico, especialidade e status. Apresenta totais e listagem detalhada, com opção de exportar CSV.</p>
+
+        <h3>Relatório de fila de espera</h3>
+        <p>Mostra entradas na fila, ofertas pendentes, aceitas, recusadas e expiradas. Permite acompanhar a eficiência do reaproveitamento de vagas.</p>
+
+        <h3>Logs do sistema</h3>
+        <p>Registra ações relevantes realizadas no painel e no site público, como login, cancelamento, chamada da fila, aceite de oferta e falhas de e-mail.</p>
+    </section>
+
+    <section class="page-break">
+        <h2>15. Passo a Passo de Utilização</h2>
+
+        <h3>15.1 Login no painel</h3>
+        <ol>
+            <li>Acesse <code>/login</code>.</li>
+            <li>Informe e-mail e senha.</li>
+            <li>Clique em Entrar.</li>
+            <li>O sistema abre o painel administrativo.</li>
+        </ol>
+
+        <h3>15.2 Cadastrar paciente</h3>
+        <ol>
+            <li>Acesse <strong>Pacientes</strong>.</li>
+            <li>Clique em novo cadastro.</li>
+            <li>Preencha nome, CPF, telefone, e-mail e data de nascimento.</li>
+            <li>Marque preferencial quando necessário e informe observações.</li>
+            <li>Salve o cadastro.</li>
+        </ol>
+
+        <h3>15.3 Gerar agenda em lote</h3>
+        <ol>
+            <li>Acesse <strong>Agenda</strong>.</li>
+            <li>Clique em <strong>Gerar horários</strong>.</li>
+            <li>Selecione médico, especialidade e unidade.</li>
+            <li>Informe período, dias da semana, horário inicial, horário final e duração.</li>
+            <li>Confirme a geração.</li>
+        </ol>
+
+        <h3>15.4 Agendar consulta pelo painel</h3>
+        <ol>
+            <li>Acesse <strong>Agenda</strong>.</li>
+            <li>Localize um horário disponível.</li>
+            <li>Clique em agendar.</li>
+            <li>Selecione o paciente e salve.</li>
+        </ol>
+
+        <h3>15.5 Agendar consulta pelo site público</h3>
+        <ol>
+            <li>Acesse <strong>Marcar horário</strong>.</li>
+            <li>Use os filtros de data, unidade, médico ou especialidade.</li>
+            <li>Escolha uma vaga disponível.</li>
+            <li>Preencha os dados do paciente.</li>
+            <li>Confirme o agendamento.</li>
+        </ol>
+
+        <h3>15.6 Entrar na fila de espera</h3>
+        <ol>
+            <li>Acesse <strong>Entrar na fila de espera</strong>.</li>
+            <li>Preencha dados do paciente.</li>
+            <li>Selecione especialidade e médico desejado, se houver.</li>
+            <li>Informe atendimento a partir de e, se necessário, atendimento até.</li>
+            <li>Confirme a entrada na fila.</li>
+        </ol>
+
+        <h3>15.7 Consultar consultas e fila por CPF</h3>
+        <ol>
+            <li>Acesse <strong>Minhas consultas</strong>.</li>
+            <li>Informe CPF.</li>
+            <li>Visualize consultas e solicitações na fila de espera.</li>
+            <li>Se desejar, cancele consulta ativa ou saia da fila.</li>
+        </ol>
+
+        <h3>15.8 Cancelar consulta e acionar fila</h3>
+        <ol>
+            <li>No painel, acesse <strong>Agenda</strong>.</li>
+            <li>Localize uma consulta agendada.</li>
+            <li>Clique em cancelar.</li>
+            <li>O sistema libera a vaga e tenta chamar automaticamente o próximo paciente compatível.</li>
+        </ol>
+
+        <h3>15.9 Responder uma oferta</h3>
+        <ol>
+            <li>O paciente recebe o link da oferta por e-mail ou a equipe acessa o link no painel.</li>
+            <li>O paciente abre a página pública da oferta.</li>
+            <li>Escolhe aceitar ou recusar.</li>
+            <li>Se aceitar, a consulta é agendada automaticamente.</li>
+            <li>Se recusar ou expirar, a vaga é oferecida ao próximo compatível.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>16. Roteiro de Demonstração para Banca</h2>
+        <ol>
+            <li>Apresente a página inicial do FilaClin.</li>
+            <li>Mostre a consulta pública de horários disponíveis.</li>
+            <li>Realize um agendamento pelo site público.</li>
+            <li>Consulte o agendamento em <strong>Minhas consultas</strong> usando CPF.</li>
+            <li>Entre no painel como administrador.</li>
+            <li>Mostre os cadastros principais e os filtros.</li>
+            <li>Mostre a agenda e a geração em lote.</li>
+            <li>Insira ou consulte pacientes na fila de espera.</li>
+            <li>Cancele uma consulta agendada.</li>
+            <li>Mostre a chamada automática da fila.</li>
+            <li>Abra a oferta pública e aceite a vaga.</li>
+            <li>Mostre a agenda atualizada.</li>
+            <li>Mostre relatórios e logs.</li>
+            <li>Explique o relacionamento M:N entre médicos e especialidades.</li>
+            <li>Finalize destacando o diferencial da fila inteligente.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>17. Checklist de Testes</h2>
+        <ul>
+            <li>Login como administrador.</li>
+            <li>Login como atendente e verificação de permissões.</li>
+            <li>Cadastro de paciente.</li>
+            <li>Cadastro de médico com especialidade.</li>
+            <li>Cadastro de unidade.</li>
+            <li>Geração de agenda em lote.</li>
+            <li>Agendamento pelo painel.</li>
+            <li>Agendamento pelo site público.</li>
+            <li>Consulta por CPF em Minhas consultas.</li>
+            <li>Entrada na fila pelo site público.</li>
+            <li>Cancelamento de solicitação na fila pelo paciente.</li>
+            <li>Cancelamento de consulta acionando fila.</li>
+            <li>Aceite de oferta.</li>
+            <li>Recusa de oferta.</li>
+            <li>Expiração de oferta.</li>
+            <li>Relatório de consultas.</li>
+            <li>Relatório de fila.</li>
+            <li>Logs do sistema.</li>
+            <li>Exportação CSV.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>18. Observações Finais</h2>
+        <p>O FilaClin foi desenvolvido como MVP acadêmico, priorizando simplicidade, organização e funcionamento completo dos fluxos essenciais. A estrutura foi mantida em PHP puro para facilitar entendimento, apresentação e manutenção.</p>
+        <p>O sistema pode ser evoluído futuramente com confirmação por WhatsApp, envio de SMS, painel específico para paciente, permissões mais detalhadas, dashboard gráfico e integração com prontuário eletrônico.</p>
+    </section>
+</body>
+</html>

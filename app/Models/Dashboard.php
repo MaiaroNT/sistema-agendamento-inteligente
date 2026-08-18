@@ -9,6 +9,7 @@ class Dashboard
     public static function counters(): array
     {
         $pdo = Database::connection();
+        Waitlist::expireDeadlines();
 
         return [
             'pacientes' => (int) $pdo->query('SELECT COUNT(*) FROM pacientes')->fetchColumn(),

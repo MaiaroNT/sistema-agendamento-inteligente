@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Models\AccessAttempt;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Offer;
@@ -10,11 +11,15 @@ use App\Models\Schedule;
 use App\Models\Specialty;
 use App\Models\SystemLog;
 use App\Models\Unit;
+use App\Models\Waitlist;
 use RuntimeException;
 use Throwable;
 
 class PublicScheduleController extends Controller
 {
+    private const CPF_LOOKUP_MAX_ATTEMPTS = 20;
+    private const CPF_LOOKUP_DECAY_MINUTES = 10;
+
     public function index(): void
     {
         $filters = [
@@ -94,12 +99,18 @@ class PublicScheduleController extends Controller
     public function myAppointments(): void
     {
         $cpf = format_cpf($_GET['cpf'] ?? '') ?? '';
+        $blocked = $cpf !== '' && !$this->guardCpfLookup();
+
+        if ($blocked) {
+            $cpf = '';
+        }
 
         $this->view('public_schedules/my_appointments', [
             'title' => 'Minhas Consultas',
             'cpf' => $cpf,
-            'appointments' => $cpf !== '' && is_valid_cpf($cpf) ? Appointment::findByPatientCpf($cpf) : [],
-            'searched' => $cpf !== '',
+            'appointments' => !$blocked && $cpf !== '' && is_valid_cpf($cpf) ? Appointment::findByPatientCpf($cpf) : [],
+            'waitlistItems' => !$blocked && $cpf !== '' && is_valid_cpf($cpf) ? Waitlist::findByPatientCpf($cpf) : [],
+            'searched' => !$blocked && $cpf !== '',
         ]);
     }
 
@@ -107,6 +118,10 @@ class PublicScheduleController extends Controller
     {
         verify_csrf();
         $cpf = format_cpf($_POST['cpf'] ?? '') ?? '';
+
+        if (!$this->guardCpfLookup()) {
+            redirect('minhas-consultas');
+        }
 
         try {
             if (!is_valid_cpf($cpf)) {
@@ -119,6 +134,35 @@ class PublicScheduleController extends Controller
             flash('success', 'Consulta cancelada com sucesso. A vaga foi liberada e a clínica foi notificada para chamar o próximo paciente.');
         } catch (Throwable $exception) {
             flash('error', $exception->getMessage() ?: 'Não foi possível cancelar a consulta.');
+        }
+
+        redirect('minhas-consultas?cpf=' . urlencode($cpf));
+    }
+
+    public function cancelMyWaitlistEntry(): void
+    {
+        verify_csrf();
+        $cpf = format_cpf($_POST['cpf'] ?? '') ?? '';
+
+        if (!$this->guardCpfLookup()) {
+            redirect('minhas-consultas');
+        }
+
+        try {
+            if (!is_valid_cpf($cpf)) {
+                throw new RuntimeException('Informe um CPF válido.');
+            }
+
+            $scheduleIds = Waitlist::cancelByCpf((int) ($_POST['fila_id'] ?? 0), $cpf);
+
+            foreach ($scheduleIds as $scheduleId) {
+                $this->processReleasedSchedule($scheduleId);
+            }
+
+            SystemLog::record(null, 'fila_cancelamento_publico', 'Paciente cancelou solicitação na fila pelo CPF.');
+            flash('success', 'Solicitação removida da fila de espera.');
+        } catch (Throwable $exception) {
+            flash('error', $exception->getMessage() ?: 'Não foi possível cancelar a solicitação na fila.');
         }
 
         redirect('minhas-consultas?cpf=' . urlencode($cpf));
@@ -197,6 +241,20 @@ class PublicScheduleController extends Controller
         $preferenceNote = 'Paciente declarou atendimento preferencial. Motivo: ' . $reason;
 
         return $notes ? $notes . "\n" . $preferenceNote : $preferenceNote;
+    }
+
+    private function guardCpfLookup(): bool
+    {
+        $key = 'cpf_lookup:' . client_ip();
+
+        if (AccessAttempt::tooManyAttempts($key)) {
+            flash('error', rate_limit_wait_message(AccessAttempt::secondsUntilAvailable($key)));
+            return false;
+        }
+
+        AccessAttempt::hit($key, self::CPF_LOOKUP_MAX_ATTEMPTS, self::CPF_LOOKUP_DECAY_MINUTES);
+
+        return true;
     }
 
     private function processReleasedSchedule(int $scheduleId): void

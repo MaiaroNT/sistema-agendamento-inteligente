@@ -118,6 +118,31 @@ class Appointment
         }
     }
 
+    public static function cancelByScheduleAndCloseSlot(int $scheduleId): void
+    {
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+
+        try {
+            $statement = $pdo->prepare("
+                UPDATE agendamentos
+                SET status = 'cancelado', cancelado_em = NOW()
+                WHERE agenda_id = :agenda_id AND status = 'agendado'
+            ");
+            $statement->execute(['agenda_id' => $scheduleId]);
+
+            if ($statement->rowCount() === 0) {
+                throw new \RuntimeException('Consulta ativa não encontrada.');
+            }
+
+            $pdo->prepare("UPDATE agendas SET status = 'cancelado' WHERE id = :id")->execute(['id' => $scheduleId]);
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            $pdo->rollBack();
+            throw $exception;
+        }
+    }
+
     public static function finishBySchedule(int $scheduleId, string $status): void
     {
         if (!in_array($status, ['concluido', 'faltou'], true)) {

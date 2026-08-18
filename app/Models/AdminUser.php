@@ -12,8 +12,10 @@ class AdminUser
         $params = [];
 
         if (!empty($filters['q'])) {
-            $sql .= ' AND (nome LIKE :q OR email LIKE :q)';
-            $params['q'] = '%' . $filters['q'] . '%';
+            $sql .= ' AND (nome LIKE :q_nome OR email LIKE :q_email)';
+            $search = '%' . $filters['q'] . '%';
+            $params['q_nome'] = $search;
+            $params['q_email'] = $search;
         }
 
         if (!empty($filters['perfil'])) {

@@ -24,6 +24,7 @@ $router->get('/agendar', [PublicScheduleController::class, 'create']);
 $router->post('/agendar', [PublicScheduleController::class, 'store']);
 $router->get('/minhas-consultas', [PublicScheduleController::class, 'myAppointments']);
 $router->post('/minhas-consultas/cancelar', [PublicScheduleController::class, 'cancelMyAppointment']);
+$router->post('/minhas-consultas/fila/cancelar', [PublicScheduleController::class, 'cancelMyWaitlistEntry']);
 $router->get('/minha-consulta', [PublicScheduleController::class, 'appointment']);
 $router->post('/minha-consulta/cancelar', [PublicScheduleController::class, 'cancelAppointment']);
 $router->get('/entrar-fila', [PublicWaitlistController::class, 'create']);

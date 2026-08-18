@@ -33,6 +33,7 @@ class PublicWaitlistController extends Controller
                 'especialidade_id' => (int) ($_POST['especialidade_id'] ?? 0),
                 'medico_id' => nullable($_POST['medico_id'] ?? ''),
                 'data_desejada' => trim($_POST['data_desejada'] ?? ''),
+                'data_limite' => nullable($_POST['data_limite'] ?? ''),
                 'hora_inicio' => null,
                 'hora_fim' => null,
                 'aceita_outro_medico' => nullable($_POST['medico_id'] ?? '') === null || isset($_POST['aceita_outro_medico']) ? 1 : 0,
@@ -136,11 +137,15 @@ class PublicWaitlistController extends Controller
         }
 
         if ($data['especialidade_id'] <= 0 || $data['data_desejada'] === '') {
-            throw new RuntimeException('Informe especialidade e data desejada.');
+            throw new RuntimeException('Informe especialidade e a data inicial desejada.');
         }
 
         if ($data['data_desejada'] < date('Y-m-d')) {
-            throw new RuntimeException('A data desejada não pode estar no passado.');
+            throw new RuntimeException('A data inicial desejada não pode estar no passado.');
+        }
+
+        if ($data['data_limite'] !== null && $data['data_limite'] < $data['data_desejada']) {
+            throw new RuntimeException('A data limite deve ser igual ou posterior à data inicial desejada.');
         }
 
         if ($data['medico_id'] && !Doctor::hasSpecialty((int) $data['medico_id'], (int) $data['especialidade_id'])) {

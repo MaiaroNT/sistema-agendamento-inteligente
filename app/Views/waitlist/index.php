@@ -6,7 +6,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h1 class="h3 mb-1">Fila de Espera</h1>
-                    <p class="text-muted mb-0">Processe vagas da agenda. Cada chamada aguarda 15 minutos; se o paciente recusar, o próximo é chamado imediatamente.</p>
+                    <p class="text-muted mb-0">Processe vagas da agenda. A fila considera especialidade, médico, prioridade e atendimento a partir da data solicitada.</p>
                 </div>
                 <a class="btn btn-primary" href="<?= e(url('fila-espera/novo')) ?>">Nova entrada</a>
             </div>
@@ -77,45 +77,80 @@
                 </div>
             <?php endif; ?>
 
-            <div class="card mb-4">
-                <div class="card-header bg-white">
-                    <strong>Chamar paciente para uma vaga</strong>
-                    <div class="text-muted small">Selecione uma vaga liberada para o sistema encontrar o próximo paciente compatível.</div>
-                </div>
-                <div class="card-body">
-                    <form method="post" action="<?= e(url('fila-espera/processar')) ?>">
-                        <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
-                        <div class="row g-3 align-items-end">
-                            <div class="col-lg-9">
-                                <label class="form-label" for="agenda_id">Vaga disponível</label>
-                                <select class="form-select" id="agenda_id" name="agenda_id" required>
-                                    <option value="">Selecione uma vaga</option>
-                                    <?php foreach ($availableSchedules as $schedule): ?>
-                                        <option value="<?= e($schedule['id']) ?>">
-                                            <?= e(date('d/m/Y', strtotime($schedule['data_consulta']))) ?>
-                                            <?= e(substr($schedule['hora_inicio'], 0, 5)) ?> -
-                                            <?= e($schedule['medico']) ?> /
-                                            <?= e($schedule['especialidade']) ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <?php if (!$availableSchedules): ?>
-                                    <small class="text-muted">Não há horários disponíveis para processar. Vagas com oferta pendente voltam para esta lista após recusa ou expiração.</small>
-                                <?php endif; ?>
-                            </div>
-                            <div class="col-lg-3 d-grid">
-                                <button class="btn btn-success" type="submit" <?= !$availableSchedules ? 'disabled' : '' ?>>Chamar próximo</button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
             <div class="row g-4">
                 <div class="col-xl-7">
                     <div class="card">
-                        <div class="card-header bg-white">
-                            <strong>Pacientes na fila</strong>
+                        <div class="card-header bg-white border-bottom-0">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <strong>Pacientes na fila</strong>
+                                    <div class="text-muted small">Use os filtros para localizar solicitações rapidamente.</div>
+                                </div>
+                                <span class="badge text-bg-light text-dark border"><?= e(count($items)) ?> registro(s)</span>
+                            </div>
+                        </div>
+                        <div class="card-body border-top">
+                            <form method="get" action="<?= e(url('fila-espera')) ?>">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-lg-6">
+                                        <label class="form-label" for="q">Paciente</label>
+                                        <input class="form-control" id="q" name="q" value="<?= e($filters['q'] ?? '') ?>" placeholder="Nome, CPF, e-mail ou telefone">
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <label class="form-label" for="status">Status</label>
+                                        <select class="form-select" id="status" name="status">
+                                            <option value="">Todos</option>
+                                            <?php foreach (['aguardando', 'ofertado', 'agendado', 'vencido', 'cancelado'] as $status): ?>
+                                                <option value="<?= e($status) ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>>
+                                                    <?= e(status_label($status)) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <label class="form-label" for="preferencial">Prioridade</label>
+                                        <select class="form-select" id="preferencial" name="preferencial">
+                                            <option value="">Todas</option>
+                                            <option value="1" <?= ($filters['preferencial'] ?? '') === '1' ? 'selected' : '' ?>>Preferenciais</option>
+                                            <option value="0" <?= ($filters['preferencial'] ?? '') === '0' ? 'selected' : '' ?>>Comuns</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <label class="form-label" for="especialidade_id">Especialidade</label>
+                                        <select class="form-select" id="especialidade_id" name="especialidade_id">
+                                            <option value="">Todas</option>
+                                            <?php foreach ($specialties as $specialty): ?>
+                                                <option value="<?= e($specialty['id']) ?>" <?= (string) ($filters['especialidade_id'] ?? '') === (string) $specialty['id'] ? 'selected' : '' ?>>
+                                                    <?= e($specialty['nome']) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <label class="form-label" for="medico_id">Médico desejado</label>
+                                        <select class="form-select" id="medico_id" name="medico_id">
+                                            <option value="">Todos</option>
+                                            <?php foreach ($doctors as $doctor): ?>
+                                                <option value="<?= e($doctor['id']) ?>" <?= (string) ($filters['medico_id'] ?? '') === (string) $doctor['id'] ? 'selected' : '' ?>>
+                                                    <?= e($doctor['nome']) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-lg-2">
+                                        <label class="form-label" for="data_inicio">A partir de</label>
+                                        <input class="form-control" id="data_inicio" type="date" name="data_inicio" value="<?= e($filters['data_inicio'] ?? '') ?>">
+                                    </div>
+                                    <div class="col-lg-2">
+                                        <label class="form-label" for="data_fim">Até</label>
+                                        <input class="form-control" id="data_fim" type="date" name="data_fim" value="<?= e($filters['data_fim'] ?? '') ?>">
+                                    </div>
+                                    <div class="col-12 d-flex justify-content-end gap-2">
+                                        <a class="btn btn-outline-secondary" href="<?= e(url('fila-espera')) ?>">Limpar</a>
+                                        <button class="btn btn-primary" type="submit">Filtrar</button>
+                                    </div>
+                                </div>
+                            </form>
                         </div>
                         <div class="table-responsive">
                             <table class="table align-middle mb-0">
@@ -123,7 +158,7 @@
                                     <tr>
                                         <th>Paciente</th>
                                         <th>Preferência</th>
-                                        <th>Data/Horário</th>
+                                        <th>Atendimento</th>
                                         <th>Status</th>
                                         <th class="text-end">Ações</th>
                                     </tr>
@@ -146,7 +181,10 @@
                                                 <small class="text-muted"><?= e($item['medico'] ?? 'Aceita médico compatível') ?></small>
                                             </td>
                                             <td>
-                                                <?= e(date('d/m/Y', strtotime($item['data_desejada']))) ?><br>
+                                                A partir de <?= e(date('d/m/Y', strtotime($item['data_desejada']))) ?><br>
+                                                <?php if (!empty($item['data_limite'])): ?>
+                                                    <small class="text-muted d-block">Até <?= e(date('d/m/Y', strtotime($item['data_limite']))) ?></small>
+                                                <?php endif; ?>
                                                 <small class="text-muted">
                                                     <?= $item['hora_inicio'] || $item['hora_fim']
                                                         ? e(($item['hora_inicio'] ? substr($item['hora_inicio'], 0, 5) : 'Livre') . ' - ' . ($item['hora_fim'] ? substr($item['hora_fim'], 0, 5) : 'Livre'))

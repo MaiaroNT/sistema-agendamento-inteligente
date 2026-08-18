@@ -7,7 +7,6 @@ use App\Core\Controller;
 use App\Models\Doctor;
 use App\Models\Offer;
 use App\Models\Patient;
-use App\Models\Schedule;
 use App\Models\Specialty;
 use App\Models\SystemLog;
 use App\Models\Waitlist;
@@ -19,14 +18,25 @@ class WaitlistController extends Controller
     public function index(): void
     {
         $offers = Offer::all();
+        $filters = [
+            'q' => nullable($_GET['q'] ?? ''),
+            'status' => nullable($_GET['status'] ?? ''),
+            'especialidade_id' => nullable($_GET['especialidade_id'] ?? ''),
+            'medico_id' => nullable($_GET['medico_id'] ?? ''),
+            'preferencial' => nullable($_GET['preferencial'] ?? ''),
+            'data_inicio' => nullable($_GET['data_inicio'] ?? ''),
+            'data_fim' => nullable($_GET['data_fim'] ?? ''),
+        ];
 
         $this->view('waitlist/index', [
             'title' => 'Fila de Espera',
-            'items' => Waitlist::all(),
+            'items' => Waitlist::all($filters),
+            'filters' => $filters,
+            'specialties' => Specialty::active(),
+            'doctors' => Doctor::active(),
             'pendingOffers' => $this->pendingOffers($offers),
             'closedOffers' => $this->closedOffers($offers),
             'offerSummary' => $this->offerSummary($offers),
-            'availableSchedules' => Schedule::availableForQueue(),
         ]);
     }
 
@@ -98,6 +108,7 @@ class WaitlistController extends Controller
             'especialidade_id' => (int) ($_POST['especialidade_id'] ?? 0),
             'medico_id' => nullable($_POST['medico_id'] ?? ''),
             'data_desejada' => trim($_POST['data_desejada'] ?? ''),
+            'data_limite' => nullable($_POST['data_limite'] ?? ''),
             'hora_inicio' => null,
             'hora_fim' => null,
             'aceita_outro_medico' => nullable($_POST['medico_id'] ?? '') === null || isset($_POST['aceita_outro_medico']) ? 1 : 0,
@@ -109,11 +120,15 @@ class WaitlistController extends Controller
     private function validateWaitlistData(array $data): void
     {
         if ($data['paciente_id'] <= 0 || $data['especialidade_id'] <= 0 || $data['data_desejada'] === '') {
-            throw new RuntimeException('Informe paciente, especialidade e data desejada.');
+            throw new RuntimeException('Informe paciente, especialidade e a data inicial desejada.');
         }
 
         if ($data['data_desejada'] < date('Y-m-d')) {
-            throw new RuntimeException('A data desejada não pode estar no passado.');
+            throw new RuntimeException('A data inicial desejada não pode estar no passado.');
+        }
+
+        if ($data['data_limite'] !== null && $data['data_limite'] < $data['data_desejada']) {
+            throw new RuntimeException('A data limite deve ser igual ou posterior à data inicial desejada.');
         }
 
         if ($data['medico_id'] && !Doctor::hasSpecialty((int) $data['medico_id'], (int) $data['especialidade_id'])) {

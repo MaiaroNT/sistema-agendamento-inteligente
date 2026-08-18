@@ -198,6 +198,12 @@ $weekdays = [
                                                                     <input type="hidden" name="agenda_id" value="<?= e($schedule['id']) ?>">
                                                                     <button class="dropdown-item text-danger" type="submit">Cancelar</button>
                                                                 </form>
+                                                                <?php $deleteScheduledMessage = 'Este horário está agendado. Informe o paciente e realoque a consulta para um novo horário antes de excluir. Deseja confirmar a exclusão?'; ?>
+                                                                <form method="post" action="<?= e(url('agenda/excluir')) ?>" onsubmit="return confirm(<?= e(json_encode($deleteScheduledMessage)) ?>)">
+                                                                    <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
+                                                                    <input type="hidden" name="id" value="<?= e($schedule['id']) ?>">
+                                                                    <button class="dropdown-item text-danger" type="submit">Excluir horário</button>
+                                                                </form>
                                                             <?php endif; ?>
                                                         </div>
                                                     </div>

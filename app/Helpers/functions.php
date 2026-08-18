@@ -120,7 +120,7 @@ function status_badge_class(string $status): string
     return match ($status) {
         'disponivel', 'ativo', 'agendado', 'aceita' => 'text-bg-success',
         'pendente', 'ofertado', 'aguardando' => 'text-bg-warning',
-        'cancelado', 'recusada', 'expirada', 'inativo' => 'text-bg-danger',
+        'cancelado', 'recusado', 'recusada', 'expirado', 'expirada', 'vencido', 'inativo' => 'text-bg-danger',
         'concluido' => 'text-bg-primary',
         'faltou' => 'text-bg-dark',
         default => 'text-bg-secondary',
@@ -135,6 +135,9 @@ function status_label(?string $status): string
         'inativo' => 'Inativo',
         'agendado' => 'Agendado',
         'cancelado' => 'Cancelado',
+        'recusado' => 'Recusado',
+        'expirado' => 'Expirado',
+        'vencido' => 'Vencido',
         'concluido' => 'Concluído',
         'faltou' => 'Faltou',
         'pendente' => 'Pendente',
@@ -170,6 +173,7 @@ function system_action_label(?string $action): string
 {
     return match ($action) {
         'login' => 'Login',
+        'login_bloqueado' => 'Login bloqueado por excesso de tentativas',
         'logout' => 'Logout',
         'agendamento_criado' => 'Agendamento criado',
         'agendamento_publico' => 'Agendamento público',
@@ -182,6 +186,7 @@ function system_action_label(?string $action): string
         'fila_chamada' => 'Chamada manual da fila',
         'fila_chamada_automatica' => 'Chamada automática da fila',
         'fila_cancelamento' => 'Remoção da fila',
+        'fila_cancelamento_publico' => 'Cancelamento público da fila',
         'oferta_aceita' => 'Oferta aceita',
         'oferta_recusada' => 'Oferta recusada',
         'email_oferta_enviado' => 'E-mail de oferta enviado',
@@ -207,4 +212,16 @@ function verify_csrf(): void
         http_response_code(419);
         exit('Sessao expirada. Volte e tente novamente.');
     }
+}
+
+function client_ip(): string
+{
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
+function rate_limit_wait_message(int $seconds): string
+{
+    $minutes = max(1, (int) ceil($seconds / 60));
+
+    return 'Muitas tentativas. Aguarde ' . $minutes . ' minuto' . ($minutes > 1 ? 's' : '') . ' e tente novamente.';
 }

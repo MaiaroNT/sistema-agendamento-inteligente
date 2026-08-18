@@ -32,7 +32,21 @@
                     <?php endif; ?>
                 </ul>
                 <?php if (Auth::check()): ?>
+                    <?php
+                        $adminPaths = ['painel', 'pacientes', 'agenda', 'agendamentos', 'fila-espera', 'medicos', 'especialidades', 'unidades', 'relatorios', 'usuarios'];
+                        $showPanelButton = true;
+
+                        foreach ($adminPaths as $adminPath) {
+                            if (active_route($adminPath) === 'active') {
+                                $showPanelButton = false;
+                                break;
+                            }
+                        }
+                    ?>
                     <div class="d-flex align-items-center gap-3">
+                        <?php if ($showPanelButton): ?>
+                            <a class="btn btn-primary btn-sm" href="<?= e(url('painel')) ?>">Acessar painel</a>
+                        <?php endif; ?>
                         <span class="small text-muted"><?= e(Auth::user()['nome']) ?> - <?= e(Auth::user()['perfil']) ?></span>
                         <form method="post" action="<?= e(url('logout')) ?>">
                             <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">

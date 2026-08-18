@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Models\Appointment;
 use App\Models\Doctor;
+use App\Models\Offer;
 use App\Models\Schedule;
 use App\Models\Specialty;
 use App\Models\Unit;
@@ -153,8 +154,14 @@ class ScheduleController extends Controller
     {
         verify_csrf();
         $id = (int) ($_POST['id'] ?? 0);
+        $schedule = Schedule::find($id);
 
-        if (Appointment::hasActiveForSchedule($id)) {
+        if (!$schedule) {
+            flash('error', 'Horário não encontrado.');
+            redirect('agenda');
+        }
+
+        if ($schedule['status'] !== 'agendado' && Appointment::hasActiveForSchedule($id)) {
             flash('error', 'Não foi possível excluir. Cancele a consulta antes.');
             redirect('agenda');
         }
@@ -165,9 +172,15 @@ class ScheduleController extends Controller
         }
 
         try {
+            if ($schedule['status'] === 'agendado' && Appointment::hasActiveForSchedule($id)) {
+                Appointment::cancelByScheduleAndCloseSlot($id);
+                flash('success', 'Horário agendado excluído da disponibilidade. Avise o paciente e realoque a consulta em um novo horário.');
+                redirect('agenda');
+            }
+
             Schedule::delete($id);
             flash('success', 'Horário excluído com sucesso.');
-        } catch (PDOException) {
+        } catch (Throwable $exception) {
             flash('error', 'Não foi possível excluir este horário.');
         }
 

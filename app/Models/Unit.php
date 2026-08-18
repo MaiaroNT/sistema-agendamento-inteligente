@@ -12,8 +12,14 @@ class Unit
         $params = [];
 
         if (!empty($filters['q'])) {
-            $sql .= ' AND (nome LIKE :q OR sala LIKE :q OR endereco LIKE :q OR bairro LIKE :q OR cidade LIKE :q OR telefone LIKE :q)';
-            $params['q'] = '%' . $filters['q'] . '%';
+            $sql .= ' AND (nome LIKE :q_nome OR sala LIKE :q_sala OR endereco LIKE :q_endereco OR bairro LIKE :q_bairro OR cidade LIKE :q_cidade OR telefone LIKE :q_telefone)';
+            $search = '%' . $filters['q'] . '%';
+            $params['q_nome'] = $search;
+            $params['q_sala'] = $search;
+            $params['q_endereco'] = $search;
+            $params['q_bairro'] = $search;
+            $params['q_cidade'] = $search;
+            $params['q_telefone'] = $search;
         }
 
         if (!empty($filters['status'])) {
