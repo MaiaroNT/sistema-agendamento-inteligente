@@ -135,6 +135,11 @@ class Schedule
             $params['data_consulta'] = $filters['data_consulta'];
         }
 
+        if (!empty($filters['unidade_id'])) {
+            $sql .= ' AND ag.unidade_id = :unidade_id';
+            $params['unidade_id'] = (int) $filters['unidade_id'];
+        }
+
         if (!empty($filters['medico_id'])) {
             $sql .= ' AND ag.medico_id = :medico_id';
             $params['medico_id'] = (int) $filters['medico_id'];

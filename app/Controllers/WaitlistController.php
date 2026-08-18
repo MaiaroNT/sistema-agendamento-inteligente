@@ -48,7 +48,7 @@ class WaitlistController extends Controller
             flash('success', 'Paciente inserido na fila de espera.');
             redirect('fila-espera');
         } catch (Throwable $exception) {
-            flash('error', $exception->getMessage() ?: 'Nao foi possivel inserir na fila. Verifique os dados informados.');
+            flash('error', $exception->getMessage() ?: 'Não foi possível inserir na fila. Verifique os dados informados.');
             redirect('fila-espera/novo');
         }
     }
@@ -59,7 +59,8 @@ class WaitlistController extends Controller
 
         try {
             $offer = Offer::processSchedule((int) ($_POST['agenda_id'] ?? 0));
-            flash('success', 'Oferta gerada para ' . $offer['paciente'] . '. Link publico: ' . url('oferta?token=' . $offer['token']));
+            $type = ($offer['tipo'] ?? 'fila_espera') === 'antecipacao' ? 'antecipação de consulta' : 'fila de espera';
+            flash('success', 'Oferta de ' . $type . ' gerada para ' . $offer['paciente'] . '. Link público: ' . url('oferta?token=' . $offer['token']));
         } catch (Throwable $exception) {
             flash('error', $exception->getMessage());
         }
@@ -75,7 +76,7 @@ class WaitlistController extends Controller
             Waitlist::cancel((int) ($_POST['id'] ?? 0));
             flash('success', 'Entrada removida da fila.');
         } catch (Throwable) {
-            flash('error', 'Nao foi possivel cancelar a entrada na fila.');
+            flash('error', 'Não foi possível cancelar a entrada na fila.');
         }
 
         redirect('fila-espera');
@@ -88,9 +89,9 @@ class WaitlistController extends Controller
             'especialidade_id' => (int) ($_POST['especialidade_id'] ?? 0),
             'medico_id' => nullable($_POST['medico_id'] ?? ''),
             'data_desejada' => trim($_POST['data_desejada'] ?? ''),
-            'hora_inicio' => nullable($_POST['hora_inicio'] ?? ''),
-            'hora_fim' => nullable($_POST['hora_fim'] ?? ''),
-            'aceita_outro_medico' => isset($_POST['aceita_outro_medico']) ? 1 : 0,
+            'hora_inicio' => null,
+            'hora_fim' => null,
+            'aceita_outro_medico' => nullable($_POST['medico_id'] ?? '') === null || isset($_POST['aceita_outro_medico']) ? 1 : 0,
             'status' => 'aguardando',
             'prioridade_manual' => (int) ($_POST['prioridade_manual'] ?? 0),
         ];
@@ -103,15 +104,11 @@ class WaitlistController extends Controller
         }
 
         if ($data['data_desejada'] < date('Y-m-d')) {
-            throw new RuntimeException('A data desejada nao pode estar no passado.');
-        }
-
-        if ($data['hora_inicio'] && $data['hora_fim'] && $data['hora_fim'] < $data['hora_inicio']) {
-            throw new RuntimeException('A hora final da preferencia deve ser maior que a hora inicial.');
+            throw new RuntimeException('A data desejada não pode estar no passado.');
         }
 
         if ($data['medico_id'] && !Doctor::hasSpecialty((int) $data['medico_id'], (int) $data['especialidade_id'])) {
-            throw new RuntimeException('O medico desejado nao atende a especialidade escolhida.');
+            throw new RuntimeException('O médico desejado não atende à especialidade escolhida.');
         }
     }
 }

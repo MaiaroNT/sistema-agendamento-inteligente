@@ -5,6 +5,8 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Models\Unit;
 use PDOException;
+use RuntimeException;
+use Throwable;
 
 class UnitController extends Controller
 {
@@ -35,8 +37,8 @@ class UnitController extends Controller
             unset($_SESSION['_old']);
             flash('success', 'Unidade cadastrada com sucesso.');
             redirect('unidades');
-        } catch (PDOException) {
-            flash('error', 'Nao foi possivel salvar a unidade.');
+        } catch (Throwable $exception) {
+            flash('error', $exception instanceof PDOException ? 'Não foi possível salvar a unidade.' : $exception->getMessage());
             redirect('unidades/novo');
         }
     }
@@ -46,7 +48,7 @@ class UnitController extends Controller
         $unit = Unit::find((int) ($_GET['id'] ?? 0));
 
         if (!$unit) {
-            flash('error', 'Unidade nao encontrada.');
+            flash('error', 'Unidade não encontrada.');
             redirect('unidades');
         }
 
@@ -68,8 +70,8 @@ class UnitController extends Controller
             unset($_SESSION['_old']);
             flash('success', 'Unidade atualizada com sucesso.');
             redirect('unidades');
-        } catch (PDOException) {
-            flash('error', 'Nao foi possivel atualizar a unidade.');
+        } catch (Throwable $exception) {
+            flash('error', $exception instanceof PDOException ? 'Não foi possível atualizar a unidade.' : $exception->getMessage());
             redirect('unidades/editar?id=' . $id);
         }
     }
@@ -80,9 +82,9 @@ class UnitController extends Controller
 
         try {
             Unit::delete((int) ($_POST['id'] ?? 0));
-            flash('success', 'Unidade excluida com sucesso.');
+            flash('success', 'Unidade excluída com sucesso.');
         } catch (PDOException) {
-            flash('error', 'Nao foi possivel excluir. A unidade pode estar vinculada a agendas.');
+            flash('error', 'Não foi possível excluir. A unidade pode estar vinculada a agendas.');
         }
 
         redirect('unidades');
@@ -90,14 +92,20 @@ class UnitController extends Controller
 
     private function data(): array
     {
-        return [
+        $data = [
             'nome' => trim($_POST['nome'] ?? ''),
             'sala' => nullable($_POST['sala'] ?? ''),
             'endereco' => nullable($_POST['endereco'] ?? ''),
             'bairro' => nullable($_POST['bairro'] ?? ''),
             'cidade' => nullable($_POST['cidade'] ?? ''),
-            'telefone' => nullable($_POST['telefone'] ?? ''),
+            'telefone' => format_phone($_POST['telefone'] ?? ''),
             'status' => $_POST['status'] ?? 'ativo',
         ];
+
+        if ($data['telefone'] !== null && !is_valid_phone($data['telefone'])) {
+            throw new RuntimeException('Informe um telefone valido com DDD.');
+        }
+
+        return $data;
     }
 }

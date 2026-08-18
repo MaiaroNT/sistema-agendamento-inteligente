@@ -5,18 +5,23 @@
                 <?php if (!$offer): ?>
                     <div class="card">
                         <div class="card-body">
-                            <h1 class="h4">Oferta nao encontrada</h1>
+                            <h1 class="h4">Oferta não encontrada</h1>
                             <p class="text-muted mb-0">A oferta informada não existe ou já expirou.</p>
                         </div>
                     </div>
                 <?php else: ?>
+                    <?php $minutesLeft = (int) ceil(((int) ($offer['segundos_restantes'] ?? 0)) / 60); ?>
                     <div class="card">
                         <div class="card-header bg-white">
                             <strong>Oferta de vaga</strong>
                         </div>
                         <div class="card-body">
                             <h1 class="h4 mb-3">Ola, <?= e($offer['paciente']) ?></h1>
-                            <p class="text-muted">Existe uma vaga disponivel compativel com sua solicitacao.</p>
+                            <?php if (($offer['tipo'] ?? 'fila_espera') === 'antecipacao'): ?>
+                                <p class="text-muted">Existe uma vaga disponível para antecipar sua consulta.</p>
+                            <?php else: ?>
+                                <p class="text-muted">Existe uma vaga disponível compatível com sua solicitação.</p>
+                            <?php endif; ?>
 
                             <dl class="row mb-0">
                                 <dt class="col-sm-4">Data</dt>
@@ -29,6 +34,10 @@
                                 <dd class="col-sm-8"><?= e($offer['especialidade']) ?></dd>
                                 <dt class="col-sm-4">Unidade</dt>
                                 <dd class="col-sm-8"><?= e($offer['unidade']) ?></dd>
+                                <?php if (($offer['tipo'] ?? 'fila_espera') === 'antecipacao' && !empty($offer['data_original'])): ?>
+                                    <dt class="col-sm-4">Consulta atual</dt>
+                                    <dd class="col-sm-8"><?= e(date('d/m/Y', strtotime($offer['data_original']))) ?> <?= e(substr($offer['hora_original'], 0, 5)) ?></dd>
+                                <?php endif; ?>
                                 <dt class="col-sm-4">Endereço</dt>
                                 <dd class="col-sm-8">
                                     <?= e($offer['endereco'] ?? '-') ?>
@@ -38,8 +47,17 @@
                                 </dd>
                                 <dt class="col-sm-4">Status</dt>
                                 <dd class="col-sm-8"><span class="badge <?= e(status_badge_class($offer['status'])) ?>"><?= e($offer['status']) ?></span></dd>
-                                <dt class="col-sm-4">Expira em</dt>
-                                <dd class="col-sm-8"><?= e(date('d/m/Y H:i', strtotime($offer['expira_em']))) ?></dd>
+                                <dt class="col-sm-4">Chamado em</dt>
+                                <dd class="col-sm-8"><?= e(date('d/m/Y H:i', strtotime($offer['criado_em']))) ?></dd>
+                                <dt class="col-sm-4">Responder até</dt>
+                                <dd class="col-sm-8">
+                                    <?= e(date('d/m/Y H:i', strtotime($offer['expira_em']))) ?>
+                                    <?php if ($offer['status'] === 'pendente'): ?>
+                                        <span class="d-block text-muted small">
+                                            <?= $minutesLeft > 0 ? e($minutesLeft . ' minuto(s) restantes') : 'Prazo finalizando' ?>
+                                        </span>
+                                    <?php endif; ?>
+                                </dd>
                             </dl>
 
                             <?php if ($offer['status'] === 'aceita' && !empty($offer['cpf'])): ?>

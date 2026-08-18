@@ -5,7 +5,7 @@
                 <?php if (!$appointment): ?>
                     <div class="card">
                         <div class="card-body">
-                            <h1 class="h4">Consulta nao encontrada</h1>
+                            <h1 class="h4">Consulta não encontrada</h1>
                             <p class="text-muted mb-3">
                                 A consulta informada não existe ou não está mais disponível.
                             </p>
@@ -58,7 +58,7 @@
                             </div>
                         </div>
                         <div class="card-footer bg-white d-flex flex-wrap justify-content-between gap-2">
-                            <a class="btn btn-outline-secondary" href="<?= e(url('horarios')) ?>">Ver outros horarios</a>
+                            <a class="btn btn-outline-secondary" href="<?= e(url('horarios')) ?>">Ver outros horários</a>
 
                             <?php if ($appointment['agendamento_status'] === 'agendado'): ?>
                                 <form method="post" action="<?= e(url('minha-consulta/cancelar')) ?>" onsubmit="return confirm('Deseja cancelar esta consulta?')">

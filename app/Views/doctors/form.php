@@ -5,7 +5,7 @@
         <main class="col-lg-10 page-shell px-4">
             <div class="mb-4">
                 <h1 class="h3 mb-1"><?= e($title) ?></h1>
-                <p class="text-muted mb-0">Vincule uma ou mais especialidades ao medico.</p>
+                <p class="text-muted mb-0">Vincule uma ou mais especialidades ao médico.</p>
             </div>
 
             <form class="card" method="post" action="<?= e(url($action)) ?>">

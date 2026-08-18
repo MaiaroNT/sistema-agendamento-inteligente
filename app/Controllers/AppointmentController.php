@@ -17,17 +17,17 @@ class AppointmentController extends Controller
         $schedule = Schedule::findDetailed((int) ($_GET['agenda_id'] ?? 0));
 
         if (!$schedule) {
-            flash('error', 'Horario nao encontrado.');
+            flash('error', 'Horário não encontrado.');
             redirect('agenda');
         }
 
         if ($schedule['status'] !== 'disponivel') {
-            flash('error', 'Este horario nao esta disponivel para agendamento.');
+            flash('error', 'Este horário não está disponível para agendamento.');
             redirect('agenda');
         }
 
         if (Offer::hasPendingForSchedule((int) $schedule['id'])) {
-            flash('error', 'Este horario possui uma oferta pendente para paciente da fila.');
+            flash('error', 'Este horário possui uma oferta pendente para paciente da fila.');
             redirect('agenda');
         }
 
@@ -53,7 +53,7 @@ class AppointmentController extends Controller
 
             flash('success', 'Consulta agendada com sucesso.');
         } catch (Throwable) {
-            flash('error', 'Nao foi possivel marcar a consulta. Verifique se a vaga ainda esta disponivel.');
+            flash('error', 'Não foi possível marcar a consulta. Verifique se a vaga ainda está disponível.');
         }
 
         redirect('agenda');
@@ -64,10 +64,21 @@ class AppointmentController extends Controller
         verify_csrf();
 
         try {
-            Appointment::cancelBySchedule((int) ($_POST['agenda_id'] ?? 0));
-            flash('success', 'Consulta cancelada e vaga liberada para a agenda.');
+            $scheduleId = Appointment::cancelBySchedule((int) ($_POST['agenda_id'] ?? 0));
+            $message = 'Consulta cancelada e vaga liberada para a agenda.';
+
+            try {
+                $offer = Offer::processSchedule($scheduleId);
+                $type = ($offer['tipo'] ?? 'fila_espera') === 'antecipacao' ? 'antecipacao' : 'fila de espera';
+                $message .= ' O sistema chamou ' . $offer['paciente'] . ' por ' . $type . '. Link: ' . url('oferta?token=' . $offer['token']);
+                $message .= ' Aguardando resposta até ' . date('d/m/Y H:i', strtotime($offer['expira_em'])) . '.';
+            } catch (Throwable) {
+                $message .= ' Nenhum paciente compatível foi encontrado automaticamente.';
+            }
+
+            flash('success', $message);
         } catch (Throwable) {
-            flash('error', 'Nao foi possivel cancelar a consulta.');
+            flash('error', 'Não foi possível cancelar a consulta.');
         }
 
         redirect('agenda');
@@ -76,7 +87,7 @@ class AppointmentController extends Controller
     public function complete(): void
     {
         verify_csrf();
-        $this->finish('concluido', 'Consulta marcada como concluida.');
+        $this->finish('concluido', 'Consulta marcada como concluída.');
     }
 
     public function noShow(): void
@@ -91,7 +102,7 @@ class AppointmentController extends Controller
             Appointment::finishBySchedule((int) ($_POST['agenda_id'] ?? 0), $status);
             flash('success', $successMessage);
         } catch (Throwable $exception) {
-            flash('error', $exception->getMessage() ?: 'Nao foi possivel atualizar a consulta.');
+            flash('error', $exception->getMessage() ?: 'Não foi possível atualizar a consulta.');
         }
 
         redirect('agenda');

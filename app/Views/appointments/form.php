@@ -5,20 +5,20 @@
         <main class="col-lg-10 page-shell px-4">
             <div class="mb-4">
                 <h1 class="h3 mb-1">Marcar Consulta</h1>
-                <p class="text-muted mb-0">Escolha o paciente para ocupar o horario disponivel.</p>
+                <p class="text-muted mb-0">Escolha o paciente para ocupar o horário disponível.</p>
             </div>
 
             <div class="row g-4">
                 <div class="col-xl-4">
                     <div class="card">
                         <div class="card-header bg-white">
-                            <strong>Horario selecionado</strong>
+                            <strong>Horário selecionado</strong>
                         </div>
                         <div class="card-body">
                             <dl class="mb-0">
                                 <dt>Data</dt>
                                 <dd><?= e(date('d/m/Y', strtotime($schedule['data_consulta']))) ?>, <?= e(substr($schedule['hora_inicio'], 0, 5)) ?> - <?= e(substr($schedule['hora_fim'], 0, 5)) ?></dd>
-                                <dt>Medico</dt>
+                                <dt>Médico</dt>
                                 <dd><?= e($schedule['medico']) ?></dd>
                                 <dt>Especialidade</dt>
                                 <dd><?= e($schedule['especialidade']) ?></dd>
@@ -51,7 +51,7 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label" for="observacoes">Observacoes</label>
+                                <label class="form-label" for="observacoes">Observações</label>
                                 <textarea class="form-control" id="observacoes" name="observacoes" rows="3"></textarea>
                             </div>
                         </div>

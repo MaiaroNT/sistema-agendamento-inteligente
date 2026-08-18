@@ -23,7 +23,7 @@ class ReportController extends Controller
 
         if (($_GET['export'] ?? '') === 'csv') {
             $this->csv('relatorio_consultas.csv', [
-                ['Data', 'Horario', 'Paciente', 'Medico', 'Especialidade', 'Unidade', 'Origem', 'Status'],
+                ['Data', 'Horário', 'Paciente', 'Médico', 'Especialidade', 'Unidade', 'Origem', 'Status'],
                 ...array_map(fn (array $item): array => [
                     date('d/m/Y', strtotime($item['data_consulta'])),
                     substr($item['hora_inicio'], 0, 5),
@@ -38,7 +38,7 @@ class ReportController extends Controller
         }
 
         $this->view('reports/appointments', [
-            'title' => 'Relatorio de Consultas',
+            'title' => 'Relatório de Consultas',
             'filters' => $filters,
             'doctors' => Doctor::active(),
             'specialties' => Specialty::active(),
@@ -61,27 +61,31 @@ class ReportController extends Controller
         $offers = Report::offers($filters);
 
         if (($_GET['export'] ?? '') === 'csv') {
-            $rows = [['Tipo', 'Paciente', 'Especialidade', 'Medico', 'Data', 'Status']];
+            $rows = [['Tipo', 'Paciente', 'Especialidade', 'Médico', 'Data', 'Status', 'Enviado em', 'Prazo resposta']];
 
             foreach ($items as $item) {
                 $rows[] = [
                     'Fila',
                     $item['paciente'],
                     $item['especialidade'],
-                    $item['medico'] ?? 'Qualquer medico',
+                    $item['medico'] ?? 'Qualquer médico',
                     date('d/m/Y', strtotime($item['data_desejada'])),
                     $item['status'],
+                    '',
+                    '',
                 ];
             }
 
             foreach ($offers as $offer) {
                 $rows[] = [
-                    'Oferta',
+                    ($offer['tipo'] ?? 'fila_espera') === 'antecipacao' ? 'Oferta de antecipação' : 'Oferta da fila',
                     $offer['paciente'],
                     $offer['especialidade'],
                     $offer['medico'],
                     date('d/m/Y', strtotime($offer['data_consulta'])),
                     $offer['status'],
+                    date('d/m/Y H:i', strtotime($offer['criado_em'])),
+                    date('d/m/Y H:i', strtotime($offer['expira_em'])),
                 ];
             }
 
@@ -89,7 +93,7 @@ class ReportController extends Controller
         }
 
         $this->view('reports/waitlist', [
-            'title' => 'Relatorio de Fila de Espera',
+            'title' => 'Relatório de Fila de Espera',
             'filters' => $filters,
             'specialties' => Specialty::active(),
             'summary' => Report::waitlistSummary($filters),

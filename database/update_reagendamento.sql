@@ -111,6 +111,115 @@ SET
         ELSE telefone
     END;
 
+SET @col_oferta_tipo_existe := (
+    SELECT COUNT(*)
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE()
+      AND table_name = 'ofertas_vaga'
+      AND column_name = 'tipo'
+);
+
+SET @sql := IF(
+    @col_oferta_tipo_existe = 0,
+    'ALTER TABLE ofertas_vaga ADD COLUMN tipo ENUM(''fila_espera'', ''antecipacao'') NOT NULL DEFAULT ''fila_espera'' AFTER id',
+    'SELECT "Coluna tipo ja existe"'
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @col_oferta_paciente_existe := (
+    SELECT COUNT(*)
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE()
+      AND table_name = 'ofertas_vaga'
+      AND column_name = 'paciente_id'
+);
+
+SET @sql := IF(
+    @col_oferta_paciente_existe = 0,
+    'ALTER TABLE ofertas_vaga ADD COLUMN paciente_id INT NULL AFTER fila_espera_id',
+    'SELECT "Coluna paciente_id ja existe"'
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @col_oferta_origem_existe := (
+    SELECT COUNT(*)
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE()
+      AND table_name = 'ofertas_vaga'
+      AND column_name = 'agendamento_origem_id'
+);
+
+SET @sql := IF(
+    @col_oferta_origem_existe = 0,
+    'ALTER TABLE ofertas_vaga ADD COLUMN agendamento_origem_id INT NULL AFTER agenda_id',
+    'SELECT "Coluna agendamento_origem_id ja existe"'
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @col_oferta_mensagem_existe := (
+    SELECT COUNT(*)
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE()
+      AND table_name = 'ofertas_vaga'
+      AND column_name = 'mensagem_simulada'
+);
+
+SET @sql := IF(
+    @col_oferta_mensagem_existe = 0,
+    'ALTER TABLE ofertas_vaga ADD COLUMN mensagem_simulada TEXT NULL AFTER respondida_em',
+    'SELECT "Coluna mensagem_simulada ja existe"'
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+UPDATE ofertas_vaga o
+INNER JOIN fila_espera f ON f.id = o.fila_espera_id
+SET o.paciente_id = f.paciente_id
+WHERE o.paciente_id IS NULL;
+
+ALTER TABLE ofertas_vaga MODIFY fila_espera_id INT NULL;
+
+SET @fk_ofertas_paciente_existe := (
+    SELECT COUNT(*)
+    FROM information_schema.table_constraints
+    WHERE table_schema = DATABASE()
+      AND table_name = 'ofertas_vaga'
+      AND constraint_name = 'fk_ofertas_paciente'
+);
+
+SET @sql := IF(
+    @fk_ofertas_paciente_existe = 0,
+    'ALTER TABLE ofertas_vaga ADD CONSTRAINT fk_ofertas_paciente FOREIGN KEY (paciente_id) REFERENCES pacientes(id)',
+    'SELECT "FK fk_ofertas_paciente ja existe"'
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @fk_ofertas_origem_existe := (
+    SELECT COUNT(*)
+    FROM information_schema.table_constraints
+    WHERE table_schema = DATABASE()
+      AND table_name = 'ofertas_vaga'
+      AND constraint_name = 'fk_ofertas_agendamento_origem'
+);
+
+SET @sql := IF(
+    @fk_ofertas_origem_existe = 0,
+    'ALTER TABLE ofertas_vaga ADD CONSTRAINT fk_ofertas_agendamento_origem FOREIGN KEY (agendamento_origem_id) REFERENCES agendamentos(id)',
+    'SELECT "FK fk_ofertas_agendamento_origem ja existe"'
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
 SET @idx_unico_existe := (
     SELECT COUNT(*)
     FROM information_schema.statistics

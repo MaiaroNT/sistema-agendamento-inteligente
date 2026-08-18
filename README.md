@@ -1,18 +1,18 @@
-# Sistema Web de Fila Inteligente para Clinicas
+# Sistema Web de Fila Inteligente para Clínicas
 
-MVP em PHP puro, MySQL, HTML5, CSS3, JavaScript e Bootstrap 5 para gerenciamento de agenda clinica, pacientes, medicos e fila de espera.
+MVP em PHP puro, MySQL, HTML5, CSS3, JavaScript e Bootstrap 5 para gerenciamento de agenda clínica, pacientes, médicos e fila de espera.
 
 ## Arquitetura
 
-- `public/index.php`: front controller da aplicacao.
-- `routes/web.php`: rotas HTTP do site publico e painel.
-- `app/Core`: classes base de banco, roteador, controller e autenticacao.
+- `public/index.php`: front controller da aplicação.
+- `routes/web.php`: rotas HTTP do site público e painel.
+- `app/Core`: classes base de banco, roteador, controller e autenticação.
 - `app/Controllers`: regras de entrada das telas.
 - `app/Models`: acesso ao banco via PDO.
 - `app/Views`: telas PHP com layout base.
-- `config/database.php`: configuracao do MySQL.
-- `database/schema.sql`: criacao do banco e tabelas.
-- `database/seed.sql`: dados iniciais para demonstracao.
+- `config/database.php`: configuração do MySQL.
+- `database/schema.sql`: criação do banco e tabelas.
+- `database/seed.sql`: dados iniciais para demonstração.
 
 ## Modelo inicial do banco
 
@@ -37,20 +37,20 @@ Relacionamento muitos-para-muitos:
 ## Perfis iniciais
 
 - Administrador: gerencia todo o painel.
-- Atendente: opera pacientes, agenda, cancelamentos e fila, sem gerenciar usuarios.
-- Paciente/publico: consulta horários, solicita agendamento, busca suas consultas por CPF, cancela pelo site, entra na fila e responde ofertas.
+- Atendente: opera pacientes, agenda, cancelamentos e fila, sem gerenciar usuários.
+- Paciente/público: consulta horários, solicita agendamento, busca suas consultas por CPF, cancela pelo site, entra na fila e responde ofertas.
 
 ## Como executar no XAMPP
 
 1. Inicie Apache e MySQL no XAMPP.
 2. Crie o banco executando `database/schema.sql` no phpMyAdmin ou cliente MySQL.
-3. Insira os dados de demonstracao executando `database/seed.sql`.
-4. Confira usuario e senha do MySQL em `config/database.php`.
+3. Insira os dados de demonstração executando `database/seed.sql`.
+4. Confira usuário e senha do MySQL em `config/database.php`.
 5. Acesse `http://localhost/sistema-agendamento/public/`.
 
-O arquivo `database/seed.sql` limpa as tabelas do projeto e cria um cenario pronto para apresentacao. Use apenas em ambiente de teste.
+O arquivo `database/seed.sql` limpa as tabelas do projeto e cria um cenário pronto para apresentação. Use apenas em ambiente de teste.
 
-Se voce importou o banco antes dos modulos de reagendamento/cancelamento publico, execute tambem `database/update_reagendamento.sql`.
+Se você importou o banco antes dos módulos de reagendamento/cancelamento público, execute também `database/update_reagendamento.sql`.
 
 Login inicial:
 
@@ -62,77 +62,77 @@ Login de atendente:
 - E-mail: `atendente@filaclin.test`
 - Senha: `123456`
 
-## Roteiro de demonstracao
+## Roteiro de demonstração
 
 Use este roteiro para apresentar o diferencial do sistema de forma objetiva.
 
-1. Acesse o site publico em `/`.
-2. Clique em `Ver horarios` e mostre a consulta publica de vagas disponiveis.
+1. Acesse o site público em `/`.
+2. Clique em `Ver horários` e mostre a consulta pública de vagas disponíveis.
 3. Solicite um agendamento e mostre a página `Minhas consultas`, com busca por CPF.
 4. Cancele a consulta pelo site público e explique que a vaga volta para a agenda.
 5. Abra `/login` e entre como administrador.
-6. Acesse `Agenda` e mostre os cards de resumo e a tabela de horarios.
-7. Clique em `Gerar horarios` e explique que o sistema cria a grade em lote por periodo, dias da semana e duracao.
-8. Volte para `Agenda` e marque uma consulta em um horario disponivel.
+6. Acesse `Agenda` e mostre os cards de resumo e a tabela de horários.
+7. Clique em `Gerar horários` e explique que o sistema cria a grade em lote por período, dias da semana e duração.
+8. Volte para `Agenda` e marque uma consulta em um horário disponível.
 9. Cancele uma consulta agendada para liberar uma vaga.
 10. Acesse `Fila de espera`.
-11. Selecione a vaga disponivel de Cardiologia do dia seguinte e clique em `Processar fila`.
-12. Mostre que o sistema escolhe o paciente compativel considerando preferencial, ordem de entrada, medico, especialidade, data e horario.
-13. Abra o link publico da oferta gerada.
-14. Clique em `Aceitar vaga` para demonstrar o agendamento automatico pela fila.
+11. Selecione a vaga disponível de Cardiologia do dia seguinte e clique em `Processar fila`.
+12. Mostre que o sistema escolhe o paciente compatível considerando preferencial, ordem de entrada, médico, especialidade, data e horário.
+13. Abra o link público da oferta gerada.
+14. Clique em `Aceitar vaga` para demonstrar o agendamento automático pela fila.
 15. Volte para `Agenda` e mostre a vaga agora como agendada.
-16. Acesse `Relatorios > Consultas` e mostre os totais por status.
-17. Acesse `Relatorios > Fila de espera` e mostre ofertas aceitas, recusadas e expiradas.
-18. Clique em `Exportar CSV` em um dos relatorios.
+16. Acesse `Relatórios > Consultas` e mostre os totais por status.
+17. Acesse `Relatórios > Fila de espera` e mostre ofertas aceitas, recusadas e expiradas.
+18. Clique em `Exportar CSV` em um dos relatórios.
 
-## Cenario pronto no seed
+## Cenário pronto no seed
 
 O `seed.sql` cria:
 
-- usuarios administrador e atendente;
+- usuários administrador e atendente;
 - pacientes comuns e preferenciais;
-- medicos com especialidades vinculadas;
+- médicos com especialidades vinculadas;
 - unidades de atendimento;
-- horarios disponiveis, agendados, concluidos e cancelados;
+- horários disponíveis, agendados, concluídos e cancelados;
 - consultas de origem painel e fila;
-- fila de espera com pacientes compativeis para demonstrar prioridade;
-- historico de oferta aceita e recusada para os relatorios.
+- fila de espera com pacientes compatíveis para demonstrar prioridade;
+- histórico de oferta aceita e recusada para os relatórios.
 
 ## Entrega atual
 
 - Estrutura MVC simples criada.
-- Conexao PDO configurada.
+- Conexão PDO configurada.
 - Sistema de rotas simples criado.
 - Layout base com Bootstrap 5.
-- Site publico inicial.
-- Login, logout, protecao de rotas e dashboard administrativo.
-- Banco preparado para cadastros, agenda, fila inteligente, ofertas de vaga e relatorios.
-- Cadastros administrativos de pacientes, medicos, especialidades, unidades e usuarios.
-- Controle de permissao aplicado no cadastro de usuarios, exclusivo para administradores.
-- Relacionamento M/N entre medicos e especialidades funcional no formulario de medicos.
-- Modulo de agenda com criacao, edicao, listagem e exclusao de horarios.
-- Marcacao de consultas em horarios disponiveis.
+- Site público inicial.
+- Login, logout, proteção de rotas e dashboard administrativo.
+- Banco preparado para cadastros, agenda, fila inteligente, ofertas de vaga e relatórios.
+- Cadastros administrativos de pacientes, médicos, especialidades, unidades e usuários.
+- Controle de permissão aplicado no cadastro de usuários, exclusivo para administradores.
+- Relacionamento M/N entre médicos e especialidades funcional no formulário de médicos.
+- Módulo de agenda com criação, edição, listagem e exclusão de horários.
+- Marcação de consultas em horários disponíveis.
 - Cancelamento de consultas liberando automaticamente a vaga na agenda.
-- Fila inteligente com cadastro de entrada, processamento de vaga e geracao de oferta.
-- Consulta publica de horarios disponiveis por data, medico e especialidade.
-- Solicitacao publica de agendamento em vaga disponivel.
-- Pagina publica para paciente entrar na fila de espera.
-- Pagina publica para aceitar ou recusar uma oferta de vaga.
+- Fila inteligente com cadastro de entrada, processamento de vaga e geração de oferta.
+- Consulta pública de horários disponíveis por data, médico e especialidade.
+- Solicitação pública de agendamento em vaga disponível.
+- Página pública para paciente entrar na fila de espera.
+- Página pública para aceitar ou recusar uma oferta de vaga.
 - Página pública `Minhas consultas` para paciente consultar e cancelar agendamento por CPF.
-- Relatorio de consultas por periodo, medico, especialidade e status.
-- Relatorio de fila de espera com aguardando, ofertas aceitas, recusadas e expiradas.
-- Exportacao CSV dos relatorios filtrados.
-- Finalizacao de consulta como concluida ou falta diretamente pela agenda.
-- Agenda com criacao de horario unico e geracao em lote por periodo, dias da semana e duracao.
+- Relatório de consultas por período, médico, especialidade e status.
+- Relatório de fila de espera com aguardando, ofertas aceitas, recusadas e expiradas.
+- Exportação CSV dos relatórios filtrados.
+- Finalização de consulta como concluída ou falta diretamente pela agenda.
+- Agenda com criação de horário único e geração em lote por período, dias da semana e duração.
 - Tela de agenda reorganizada com resumo por status e tabela mais compacta.
-- Validacao de consistencia entre medico e especialidade em agenda e fila.
-- Bloqueio de nova oferta enquanto ja houver oferta pendente para a mesma vaga.
-- Reaproveitamento de paciente existente no fluxo publico quando CPF, e-mail ou telefone ja estiver cadastrado.
-- Permissoes alinhadas aos perfis: atendente opera pacientes, agenda e fila; administrador gerencia cadastros estruturais, usuarios e relatorios.
+- Validação de consistência entre médico e especialidade em agenda e fila.
+- Bloqueio de nova oferta enquanto já houver oferta pendente para a mesma vaga.
+- Reaproveitamento de paciente existente no fluxo público quando CPF, e-mail ou telefone já estiver cadastrado.
+- Permissões alinhadas aos perfis: atendente opera pacientes, agenda e fila; administrador gerencia cadastros estruturais, usuários e relatórios.
 - Cancelamento público de consulta por CPF, sem login de paciente.
 
-## Proximas etapas recomendadas
+## Próximas etapas recomendadas
 
-- Adicionar logs de acoes importantes do sistema.
-- Adicionar mascaras de CPF e telefone nos formularios.
-- Simular envio de notificacao por e-mail exibindo historico de mensagens no painel.
+- Adicionar logs de ações importantes do sistema.
+- Adicionar envio real de notificação por e-mail usando SMTP.
+- Manter histórico de mensagens no painel para apoio à demonstração.

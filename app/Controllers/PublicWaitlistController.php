@@ -32,9 +32,9 @@ class PublicWaitlistController extends Controller
                 'especialidade_id' => (int) ($_POST['especialidade_id'] ?? 0),
                 'medico_id' => nullable($_POST['medico_id'] ?? ''),
                 'data_desejada' => trim($_POST['data_desejada'] ?? ''),
-                'hora_inicio' => nullable($_POST['hora_inicio'] ?? ''),
-                'hora_fim' => nullable($_POST['hora_fim'] ?? ''),
-                'aceita_outro_medico' => isset($_POST['aceita_outro_medico']) ? 1 : 0,
+                'hora_inicio' => null,
+                'hora_fim' => null,
+                'aceita_outro_medico' => nullable($_POST['medico_id'] ?? '') === null || isset($_POST['aceita_outro_medico']) ? 1 : 0,
                 'status' => 'aguardando',
                 'prioridade_manual' => 0,
             ];
@@ -42,12 +42,12 @@ class PublicWaitlistController extends Controller
 
             $patientId = Patient::createAndReturnId([
                 'nome' => trim($_POST['nome'] ?? ''),
-                'cpf' => null,
-                'email' => nullable($_POST['email'] ?? ''),
-                'telefone' => nullable($_POST['telefone'] ?? ''),
+                'cpf' => format_cpf($_POST['cpf'] ?? ''),
+                'email' => normalize_email($_POST['email'] ?? ''),
+                'telefone' => format_phone($_POST['telefone'] ?? ''),
                 'data_nascimento' => nullable($_POST['data_nascimento'] ?? ''),
                 'preferencial' => isset($_POST['preferencial']) ? 1 : 0,
-                'observacoes' => 'Cadastro realizado pelo site publico.',
+                'observacoes' => $this->patientNotes(),
             ]);
 
             Waitlist::create($waitlistData + [
@@ -55,10 +55,10 @@ class PublicWaitlistController extends Controller
             ]);
 
             unset($_SESSION['_old']);
-            flash('success', 'Solicitacao registrada. A clinica entrara em contato quando houver oferta de vaga.');
+            flash('success', 'Solicitação registrada. A clínica entrará em contato quando houver oferta de vaga.');
             redirect('/');
         } catch (Throwable $exception) {
-            flash('error', $exception->getMessage() ?: 'Nao foi possivel registrar a solicitacao. Confira os dados e tente novamente.');
+            flash('error', $exception->getMessage() ?: 'Não foi possível registrar a solicitação. Confira os dados e tente novamente.');
             redirect('entrar-fila');
         }
     }
@@ -95,7 +95,7 @@ class PublicWaitlistController extends Controller
 
         try {
             Offer::refuse($token);
-            flash('success', 'Oferta recusada. A vaga podera ser oferecida ao proximo paciente da fila.');
+            flash('success', 'Oferta recusada. A vaga poderá ser oferecida ao próximo paciente da fila.');
         } catch (Throwable $exception) {
             flash('error', $exception->getMessage());
         }
@@ -105,8 +105,30 @@ class PublicWaitlistController extends Controller
 
     private function validateWaitlistData(array $data): void
     {
-        if (trim($_POST['nome'] ?? '') === '' || nullable($_POST['telefone'] ?? '') === null) {
-            throw new RuntimeException('Informe nome e telefone para contato.');
+        if (
+            trim($_POST['nome'] ?? '') === ''
+            || nullable($_POST['cpf'] ?? '') === null
+            || nullable($_POST['telefone'] ?? '') === null
+            || nullable($_POST['email'] ?? '') === null
+            || nullable($_POST['data_nascimento'] ?? '') === null
+        ) {
+            throw new RuntimeException('Informe nome, CPF, telefone, e-mail e data de nascimento para entrar na fila.');
+        }
+
+        if (!is_valid_cpf($_POST['cpf'] ?? '')) {
+            throw new RuntimeException('Informe um CPF válido no formato 000.000.000-00.');
+        }
+
+        if (!is_valid_phone($_POST['telefone'] ?? '')) {
+            throw new RuntimeException('Informe um telefone válido com DDD.');
+        }
+
+        if (!is_valid_email_value($_POST['email'] ?? '')) {
+            throw new RuntimeException('Informe um e-mail válido.');
+        }
+
+        if (isset($_POST['preferencial']) && nullable($_POST['motivo_preferencial'] ?? '') === null) {
+            throw new RuntimeException('Informe o motivo do atendimento preferencial nas observações.');
         }
 
         if ($data['especialidade_id'] <= 0 || $data['data_desejada'] === '') {
@@ -114,15 +136,23 @@ class PublicWaitlistController extends Controller
         }
 
         if ($data['data_desejada'] < date('Y-m-d')) {
-            throw new RuntimeException('A data desejada nao pode estar no passado.');
-        }
-
-        if ($data['hora_inicio'] && $data['hora_fim'] && $data['hora_fim'] < $data['hora_inicio']) {
-            throw new RuntimeException('A hora final da preferencia deve ser maior que a hora inicial.');
+            throw new RuntimeException('A data desejada não pode estar no passado.');
         }
 
         if ($data['medico_id'] && !Doctor::hasSpecialty((int) $data['medico_id'], (int) $data['especialidade_id'])) {
-            throw new RuntimeException('O medico escolhido nao atende a especialidade selecionada.');
+            throw new RuntimeException('O médico escolhido não atende à especialidade selecionada.');
         }
+    }
+
+    private function patientNotes(): string
+    {
+        $notes = 'Cadastro realizado pelo site público.';
+        $reason = nullable($_POST['motivo_preferencial'] ?? '');
+
+        if (isset($_POST['preferencial']) && $reason !== null) {
+            $notes .= "\nPaciente declarou atendimento preferencial. Motivo: " . $reason;
+        }
+
+        return $notes;
     }
 }

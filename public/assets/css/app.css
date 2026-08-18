@@ -480,6 +480,21 @@ body {
     white-space: normal;
 }
 
+.notification-preview {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    padding: 14px;
+}
+
+.notification-preview pre {
+    color: #374151;
+    font-family: inherit;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+}
+
 .whatsapp-floating {
     align-items: center;
     background: #25d366;

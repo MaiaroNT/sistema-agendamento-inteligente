@@ -20,7 +20,7 @@
                                 <th>CPF</th>
                                 <th>Contato</th>
                                 <th>Preferencial</th>
-                                <th class="text-end">Acoes</th>
+                                <th class="text-end">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -35,7 +35,7 @@
                                         <div><?= e($patient['telefone'] ?? '-') ?></div>
                                         <small class="text-muted"><?= e($patient['email'] ?? '') ?></small>
                                     </td>
-                                    <td><?= $patient['preferencial'] ? '<span class="badge text-bg-warning">Sim</span>' : '<span class="badge text-bg-light">Nao</span>' ?></td>
+                                    <td><?= $patient['preferencial'] ? '<span class="badge text-bg-warning">Sim</span>' : '<span class="badge text-bg-light">Não</span>' ?></td>
                                     <td class="text-end">
                                         <a class="btn btn-sm btn-outline-primary" href="<?= e(url('pacientes/editar?id=' . $patient['id'])) ?>">Editar</a>
                                         <form class="d-inline" method="post" action="<?= e(url('pacientes/excluir')) ?>" onsubmit="return confirm('Excluir este paciente?')">

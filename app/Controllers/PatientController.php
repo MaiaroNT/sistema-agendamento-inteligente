@@ -5,6 +5,8 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Models\Patient;
 use PDOException;
+use RuntimeException;
+use Throwable;
 
 class PatientController extends Controller
 {
@@ -35,8 +37,8 @@ class PatientController extends Controller
             unset($_SESSION['_old']);
             flash('success', 'Paciente cadastrado com sucesso.');
             redirect('pacientes');
-        } catch (PDOException) {
-            flash('error', 'Nao foi possivel salvar. Verifique se o CPF ja foi cadastrado.');
+        } catch (Throwable $exception) {
+            flash('error', $exception instanceof PDOException ? 'Não foi possível salvar. Verifique se o CPF já foi cadastrado.' : $exception->getMessage());
             redirect('pacientes/novo');
         }
     }
@@ -46,7 +48,7 @@ class PatientController extends Controller
         $patient = Patient::find((int) ($_GET['id'] ?? 0));
 
         if (!$patient) {
-            flash('error', 'Paciente nao encontrado.');
+            flash('error', 'Paciente não encontrado.');
             redirect('pacientes');
         }
 
@@ -68,8 +70,8 @@ class PatientController extends Controller
             unset($_SESSION['_old']);
             flash('success', 'Paciente atualizado com sucesso.');
             redirect('pacientes');
-        } catch (PDOException) {
-            flash('error', 'Nao foi possivel atualizar. Verifique os dados informados.');
+        } catch (Throwable $exception) {
+            flash('error', $exception instanceof PDOException ? 'Não foi possível atualizar. Verifique os dados informados.' : $exception->getMessage());
             redirect('pacientes/editar?id=' . $id);
         }
     }
@@ -80,9 +82,9 @@ class PatientController extends Controller
 
         try {
             Patient::delete((int) ($_POST['id'] ?? 0));
-            flash('success', 'Paciente excluido com sucesso.');
+            flash('success', 'Paciente excluído com sucesso.');
         } catch (PDOException) {
-            flash('error', 'Nao foi possivel excluir. O paciente pode estar vinculado a consultas ou fila.');
+            flash('error', 'Não foi possível excluir. O paciente pode estar vinculado a consultas ou fila.');
         }
 
         redirect('pacientes');
@@ -90,14 +92,33 @@ class PatientController extends Controller
 
     private function data(): array
     {
-        return [
+        $data = [
             'nome' => trim($_POST['nome'] ?? ''),
-            'cpf' => nullable($_POST['cpf'] ?? ''),
-            'email' => nullable($_POST['email'] ?? ''),
-            'telefone' => nullable($_POST['telefone'] ?? ''),
+            'cpf' => format_cpf($_POST['cpf'] ?? ''),
+            'email' => normalize_email($_POST['email'] ?? ''),
+            'telefone' => format_phone($_POST['telefone'] ?? ''),
             'data_nascimento' => nullable($_POST['data_nascimento'] ?? ''),
             'preferencial' => isset($_POST['preferencial']) ? 1 : 0,
             'observacoes' => nullable($_POST['observacoes'] ?? ''),
         ];
+
+        $this->validateContactData($data);
+
+        return $data;
+    }
+
+    private function validateContactData(array $data): void
+    {
+        if ($data['cpf'] !== null && !is_valid_cpf($data['cpf'])) {
+            throw new RuntimeException('Informe um CPF valido no formato 000.000.000-00.');
+        }
+
+        if ($data['telefone'] !== null && !is_valid_phone($data['telefone'])) {
+            throw new RuntimeException('Informe um telefone valido com DDD.');
+        }
+
+        if (!is_valid_email_value($data['email'])) {
+            throw new RuntimeException('Informe um e-mail valido.');
+        }
     }
 }

@@ -5,8 +5,8 @@
         <main class="col-lg-10 page-shell px-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
-                    <h1 class="h3 mb-1">Gerar Horarios</h1>
-                    <p class="text-muted mb-0">Crie varios horarios de atendimento de uma vez para o medico.</p>
+                    <h1 class="h3 mb-1">Gerar Horários</h1>
+                    <p class="text-muted mb-0">Crie vários horários de atendimento em blocos de 30 ou 60 minutos.</p>
                 </div>
                 <a class="btn btn-outline-secondary" href="<?= e(url('agenda')) ?>">Voltar para agenda</a>
             </div>
@@ -20,7 +20,7 @@
                             <h2 class="h6 text-uppercase text-muted mb-3">Atendimento</h2>
                             <div class="row g-3" data-linked-medico-especialidade>
                                 <div class="col-md-6">
-                                    <label class="form-label" for="medico_id">Medico</label>
+                                    <label class="form-label" for="medico_id">Médico</label>
                                     <select class="form-select" id="medico_id" name="medico_id" required data-doctor-select>
                                         <option value="">Selecione</option>
                                         <?php foreach ($doctors as $doctor): ?>
@@ -75,9 +75,9 @@
                                     <input class="form-control" id="hora_fim" type="time" name="hora_fim" value="<?= e(old('hora_fim', '12:00')) ?>" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label" for="duracao">Duracao</label>
+                                    <label class="form-label" for="duracao">Duração da consulta</label>
                                     <select class="form-select" id="duracao" name="duracao" required>
-                                        <?php foreach ([15, 20, 30, 45, 60] as $minutes): ?>
+                                        <?php foreach ([30, 60] as $minutes): ?>
                                             <option value="<?= e($minutes) ?>" <?= (int) old('duracao', 30) === $minutes ? 'selected' : '' ?>><?= e($minutes) ?> min</option>
                                         <?php endforeach; ?>
                                     </select>
@@ -101,7 +101,7 @@
                 </div>
                 <div class="card-footer bg-white d-flex justify-content-end gap-2">
                     <a class="btn btn-outline-secondary" href="<?= e(url('agenda')) ?>">Cancelar</a>
-                    <button class="btn btn-primary" type="submit">Gerar horarios</button>
+                    <button class="btn btn-primary" type="submit">Gerar horários</button>
                 </div>
             </form>
         </main>

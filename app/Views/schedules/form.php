@@ -5,7 +5,7 @@
         <main class="col-lg-10 page-shell px-4">
             <div class="mb-4">
                 <h1 class="h3 mb-1"><?= e($title) ?></h1>
-                <p class="text-muted mb-0">Use esta tela para ajustar um horario especifico. Para criar varios, use a geracao em lote.</p>
+                <p class="text-muted mb-0">Use esta tela para ajustar um horário específico de 30 ou 60 minutos. Para criar vários, use a geração em lote.</p>
             </div>
 
             <form class="card" method="post" action="<?= e(url($action)) ?>">
@@ -14,7 +14,7 @@
 
                     <div class="row g-3" data-linked-medico-especialidade>
                         <div class="col-md-4">
-                            <label class="form-label" for="medico_id">Medico</label>
+                            <label class="form-label" for="medico_id">Médico</label>
                             <select class="form-select" id="medico_id" name="medico_id" required data-doctor-select>
                                 <option value="">Selecione</option>
                                 <?php foreach ($doctors as $doctor): ?>
@@ -62,7 +62,7 @@
                             <label class="form-label" for="status">Status</label>
                             <?php $status = old('status', $schedule['status'] ?? 'disponivel'); ?>
                             <select class="form-select" id="status" name="status">
-                                <option value="disponivel" <?= $status === 'disponivel' ? 'selected' : '' ?>>Disponivel</option>
+                                <option value="disponivel" <?= $status === 'disponivel' ? 'selected' : '' ?>>Disponível</option>
                                 <option value="cancelado" <?= $status === 'cancelado' ? 'selected' : '' ?>>Cancelado</option>
                                 <option value="concluido" <?= $status === 'concluido' ? 'selected' : '' ?>>Concluido</option>
                             </select>

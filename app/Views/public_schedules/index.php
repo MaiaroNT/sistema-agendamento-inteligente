@@ -3,11 +3,11 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
                 <h1 class="h3 mb-1">Horários disponíveis</h1>
-                <p class="text-muted mb-0">Consulte vagas livres e solicite seu agendamento.</p>
+                <p class="text-muted mb-0">Consulte vagas disponíveis e solicite seu agendamento.</p>
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <a class="btn btn-outline-primary" href="<?= e(url('minhas-consultas')) ?>">Minhas consultas</a>
-                <a class="btn btn-primary" href="<?= e(url('entrar-fila')) ?>">Entrar na fila</a>
+                <a class="btn btn-primary" href="<?= e(url('entrar-fila')) ?>">Entrar na fila de espera</a>
             </div>
         </div>
 
@@ -18,7 +18,18 @@
                         <label class="form-label" for="data_consulta">Data</label>
                         <input class="form-control" id="data_consulta" type="date" name="data_consulta" value="<?= e($filters['data_consulta'] ?? '') ?>">
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
+                        <label class="form-label" for="unidade_id">Clínica / unidade</label>
+                        <select class="form-select" id="unidade_id" name="unidade_id">
+                            <option value="">Todas</option>
+                            <?php foreach ($units as $unit): ?>
+                                <option value="<?= e($unit['id']) ?>" <?= (string) ($filters['unidade_id'] ?? '') === (string) $unit['id'] ? 'selected' : '' ?>>
+                                    <?= e($unit['nome']) ?><?= !empty($unit['cidade']) ? ' - ' . e($unit['cidade']) : '' ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
                         <label class="form-label" for="especialidade_id">Especialidade</label>
                         <select class="form-select" id="especialidade_id" name="especialidade_id" data-specialty-select>
                             <option value="">Todas</option>
@@ -29,7 +40,7 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <label class="form-label" for="medico_id">Médico</label>
                         <select class="form-select" id="medico_id" name="medico_id" data-doctor-select>
                             <option value="">Todos</option>
@@ -40,7 +51,7 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-md-2 d-grid">
+                    <div class="col-md-1 d-grid">
                         <button class="btn btn-primary" type="submit">Buscar</button>
                     </div>
                 </div>
@@ -54,9 +65,9 @@
                         <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
                             <div>
                     <h2 class="h5 mb-1">Nenhum horário encontrado</h2>
-                                <p class="text-muted mb-0">Voce pode entrar na fila de espera para ser chamado quando surgir uma vaga compativel.</p>
+                                <p class="text-muted mb-0">Você pode entrar na fila de espera para ser chamado quando surgir uma vaga compatível.</p>
                             </div>
-                            <a class="btn btn-primary" href="<?= e(url('entrar-fila')) ?>">Entrar na fila</a>
+                            <a class="btn btn-primary" href="<?= e(url('entrar-fila')) ?>">Entrar na fila de espera</a>
                         </div>
                     </div>
                 </div>
@@ -71,7 +82,7 @@
                                     <h2 class="h5 mb-1"><?= e($schedule['especialidade']) ?></h2>
                                     <p class="text-muted mb-0"><?= e($schedule['medico']) ?></p>
                                 </div>
-                                <span class="badge text-bg-success align-self-start">Livre</span>
+                                <span class="badge text-bg-success align-self-start">Disponível</span>
                             </div>
 
                             <dl class="row small mb-0">

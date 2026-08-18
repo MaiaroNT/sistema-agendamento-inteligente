@@ -11,7 +11,7 @@
         <div class="card">
             <div class="card-body">
                 <h1 class="h3">Acesso negado</h1>
-                <p class="text-muted">Seu perfil nao possui permissao para acessar esta area.</p>
+                <p class="text-muted">Seu perfil não possui permissão para acessar esta área.</p>
                 <a class="btn btn-primary" href="<?= e(url('painel')) ?>">Voltar ao painel</a>
             </div>
         </div>

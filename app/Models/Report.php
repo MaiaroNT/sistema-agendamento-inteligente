@@ -89,7 +89,8 @@ class Report
                 SUM(o.status = 'recusada') AS recusadas,
                 SUM(o.status = 'expirada') AS expiradas
             FROM ofertas_vaga o
-            INNER JOIN fila_espera f ON f.id = o.fila_espera_id
+            LEFT JOIN fila_espera f ON f.id = o.fila_espera_id
+            INNER JOIN agendas ag ON ag.id = o.agenda_id
             WHERE {$offerWhere['sql']}
         ";
 
@@ -139,12 +140,13 @@ class Report
 
         $sql = "
             SELECT o.*, p.nome AS paciente, e.nome AS especialidade,
+                GREATEST(TIMESTAMPDIFF(SECOND, NOW(), o.expira_em), 0) AS segundos_restantes,
                 ag.data_consulta, ag.hora_inicio, m.nome AS medico
             FROM ofertas_vaga o
-            INNER JOIN fila_espera f ON f.id = o.fila_espera_id
-            INNER JOIN pacientes p ON p.id = f.paciente_id
-            INNER JOIN especialidades e ON e.id = f.especialidade_id
+            LEFT JOIN fila_espera f ON f.id = o.fila_espera_id
+            INNER JOIN pacientes p ON p.id = COALESCE(o.paciente_id, f.paciente_id)
             INNER JOIN agendas ag ON ag.id = o.agenda_id
+            INNER JOIN especialidades e ON e.id = ag.especialidade_id
             INNER JOIN medicos m ON m.id = ag.medico_id
             WHERE {$where['sql']}
             ORDER BY o.criado_em DESC
@@ -233,7 +235,7 @@ class Report
         }
 
         if (!empty($filters['especialidade_id'])) {
-            $clauses[] = 'f.especialidade_id = :oferta_especialidade_id';
+            $clauses[] = 'ag.especialidade_id = :oferta_especialidade_id';
             $params['oferta_especialidade_id'] = (int) $filters['especialidade_id'];
         }
 

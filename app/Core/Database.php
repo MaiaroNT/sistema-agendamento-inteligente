@@ -31,7 +31,7 @@ class Database
             ]);
         } catch (PDOException $exception) {
             http_response_code(500);
-            exit('Erro ao conectar ao banco de dados. Verifique config/database.php e se o MySQL esta ativo.');
+            exit('Erro ao conectar ao banco de dados. Verifique config/database.php e se o MySQL está ativo.');
         }
 
         return self::$connection;

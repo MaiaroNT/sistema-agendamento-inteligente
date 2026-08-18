@@ -5,11 +5,11 @@
         <main class="col-lg-10 page-shell px-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
-                    <h1 class="h3 mb-1">Relatorio de Consultas</h1>
-                    <p class="text-muted mb-0">Acompanhe consultas por periodo, medico, especialidade e status.</p>
+                    <h1 class="h3 mb-1">Relatório de Consultas</h1>
+                    <p class="text-muted mb-0">Acompanhe consultas por período, médico, especialidade e status.</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <a class="btn btn-outline-primary" href="<?= e(url('relatorios/fila-espera')) ?>">Relatorio da fila</a>
+                    <a class="btn btn-outline-primary" href="<?= e(url('relatorios/fila-espera')) ?>">Relatório da fila</a>
                     <a class="btn btn-primary" href="<?= e(url('relatorios/consultas?' . http_build_query(array_filter($filters)) . '&export=csv')) ?>">Exportar CSV</a>
                 </div>
             </div>
@@ -22,11 +22,11 @@
                             <input class="form-control" id="data_inicio" type="date" name="data_inicio" value="<?= e($filters['data_inicio'] ?? '') ?>">
                         </div>
                         <div class="col-md-2">
-                            <label class="form-label" for="data_fim">Ate</label>
+                            <label class="form-label" for="data_fim">Até</label>
                             <input class="form-control" id="data_fim" type="date" name="data_fim" value="<?= e($filters['data_fim'] ?? '') ?>">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label" for="medico_id">Medico</label>
+                            <label class="form-label" for="medico_id">Médico</label>
                             <select class="form-select" id="medico_id" name="medico_id">
                                 <option value="">Todos</option>
                                 <?php foreach ($doctors as $doctor): ?>
@@ -92,7 +92,7 @@
                             <tr>
                                 <th>Data</th>
                                 <th>Paciente</th>
-                                <th>Medico</th>
+                                <th>Médico</th>
                                 <th>Especialidade</th>
                                 <th>Origem</th>
                                 <th>Status</th>

@@ -42,6 +42,7 @@ class ScheduleController extends Controller
             'summary' => $this->summary($schedules),
             'filters' => $filters,
             'viewMode' => $viewMode,
+            'recentOffers' => array_slice(Offer::all(), 0, 6),
             'doctors' => Doctor::active(),
             'specialties' => Specialty::active(),
         ]);
@@ -49,13 +50,13 @@ class ScheduleController extends Controller
 
     public function create(): void
     {
-        $this->view('schedules/form', $this->formData('Novo Horario', null, 'agenda/salvar'));
+        $this->view('schedules/form', $this->formData('Novo Horário', null, 'agenda/salvar'));
     }
 
     public function bulkCreate(): void
     {
         $this->view('schedules/bulk', [
-            'title' => 'Gerar Horarios',
+            'title' => 'Gerar Horários',
             'doctors' => Doctor::active(),
             'specialties' => Specialty::active(),
             'units' => Unit::active(),
@@ -73,7 +74,7 @@ class ScheduleController extends Controller
             $result = Schedule::createMany($this->buildScheduleRows($data));
 
             unset($_SESSION['_old']);
-            flash('success', 'Horarios gerados: ' . $result['created'] . '. Duplicados ignorados: ' . $result['skipped'] . '.');
+            flash('success', 'Horários gerados: ' . $result['created'] . '. Duplicados ignorados: ' . $result['skipped'] . '.');
             redirect('agenda');
         } catch (Throwable $exception) {
             flash('error', $exception->getMessage());
@@ -91,10 +92,10 @@ class ScheduleController extends Controller
             $this->validateScheduleData($data);
             Schedule::create($data);
             unset($_SESSION['_old']);
-            flash('success', 'Horario cadastrado com sucesso.');
+            flash('success', 'Horário cadastrado com sucesso.');
             redirect('agenda');
         } catch (Throwable $exception) {
-            flash('error', $exception instanceof PDOException ? 'Nao foi possivel salvar. Verifique se o medico ja possui horario nessa data.' : $exception->getMessage());
+            flash('error', $exception instanceof PDOException ? 'Não foi possível salvar. Verifique se o médico já possui horário nessa data.' : $exception->getMessage());
             redirect('agenda/novo');
         }
     }
@@ -104,21 +105,21 @@ class ScheduleController extends Controller
         $schedule = Schedule::find((int) ($_GET['id'] ?? 0));
 
         if (!$schedule) {
-            flash('error', 'Horario nao encontrado.');
+            flash('error', 'Horário não encontrado.');
             redirect('agenda');
         }
 
         if ($schedule['status'] === 'agendado') {
-            flash('error', 'Nao edite um horario ja agendado. Cancele a consulta antes, se necessario.');
+            flash('error', 'Não edite um horário já agendado. Cancele a consulta antes, se necessário.');
             redirect('agenda');
         }
 
         if (Offer::hasPendingForSchedule((int) $schedule['id'])) {
-            flash('error', 'Nao edite um horario com oferta pendente na fila.');
+            flash('error', 'Não edite um horário com oferta pendente na fila.');
             redirect('agenda');
         }
 
-        $this->view('schedules/form', $this->formData('Editar Horario', $schedule, 'agenda/atualizar?id=' . $schedule['id']));
+        $this->view('schedules/form', $this->formData('Editar Horário', $schedule, 'agenda/atualizar?id=' . $schedule['id']));
     }
 
     public function update(): void
@@ -128,12 +129,12 @@ class ScheduleController extends Controller
         $_SESSION['_old'] = $_POST;
 
         if (Appointment::hasActiveForSchedule($id)) {
-            flash('error', 'Nao foi possivel atualizar. O horario possui consulta ativa.');
+            flash('error', 'Não foi possível atualizar. O horário possui consulta ativa.');
             redirect('agenda');
         }
 
         if (Offer::hasPendingForSchedule($id)) {
-            flash('error', 'Nao foi possivel atualizar. O horario possui oferta pendente.');
+            flash('error', 'Não foi possível atualizar. O horário possui oferta pendente.');
             redirect('agenda');
         }
 
@@ -142,10 +143,10 @@ class ScheduleController extends Controller
             $this->validateScheduleData($data);
             Schedule::update($id, $data);
             unset($_SESSION['_old']);
-            flash('success', 'Horario atualizado com sucesso.');
+            flash('success', 'Horário atualizado com sucesso.');
             redirect('agenda');
         } catch (Throwable $exception) {
-            flash('error', $exception instanceof PDOException ? 'Nao foi possivel atualizar. Verifique os dados informados.' : $exception->getMessage());
+            flash('error', $exception instanceof PDOException ? 'Não foi possível atualizar. Verifique os dados informados.' : $exception->getMessage());
             redirect('agenda/editar?id=' . $id);
         }
     }
@@ -156,20 +157,20 @@ class ScheduleController extends Controller
         $id = (int) ($_POST['id'] ?? 0);
 
         if (Appointment::hasActiveForSchedule($id)) {
-            flash('error', 'Nao foi possivel excluir. Cancele a consulta antes.');
+            flash('error', 'Não foi possível excluir. Cancele a consulta antes.');
             redirect('agenda');
         }
 
         if (Offer::hasPendingForSchedule($id)) {
-            flash('error', 'Nao foi possivel excluir. A vaga possui oferta pendente.');
+            flash('error', 'Não foi possível excluir. A vaga possui oferta pendente.');
             redirect('agenda');
         }
 
         try {
             Schedule::delete($id);
-            flash('success', 'Horario excluido com sucesso.');
+            flash('success', 'Horário excluído com sucesso.');
         } catch (PDOException) {
-            flash('error', 'Nao foi possivel excluir este horario.');
+            flash('error', 'Não foi possível excluir este horário.');
         }
 
         redirect('agenda');
@@ -218,38 +219,42 @@ class ScheduleController extends Controller
     private function validateScheduleData(array $data): void
     {
         if ($data['medico_id'] <= 0 || $data['especialidade_id'] <= 0 || $data['unidade_id'] <= 0) {
-            throw new RuntimeException('Informe medico, especialidade e unidade.');
+            throw new RuntimeException('Informe médico, especialidade e unidade.');
         }
 
         if ($data['data_consulta'] === '' || $data['hora_inicio'] === '' || $data['hora_fim'] === '') {
-            throw new RuntimeException('Informe data, horario inicial e horario final.');
+            throw new RuntimeException('Informe data, horário inicial e horário final.');
         }
 
         if ($data['data_consulta'] < date('Y-m-d')) {
-            throw new RuntimeException('A data da agenda nao pode estar no passado.');
+            throw new RuntimeException('A data da agenda não pode estar no passado.');
         }
 
         if ($data['hora_fim'] <= $data['hora_inicio']) {
-            throw new RuntimeException('O horario final deve ser maior que o horario inicial.');
+            throw new RuntimeException('O horário final deve ser maior que o horário inicial.');
+        }
+
+        if (!in_array($this->durationInMinutes($data['hora_inicio'], $data['hora_fim']), [30, 60], true)) {
+            throw new RuntimeException('O horário deve ter duração de 30 ou 60 minutos.');
         }
 
         if (!Doctor::hasSpecialty($data['medico_id'], $data['especialidade_id'])) {
-            throw new RuntimeException('A especialidade escolhida nao esta vinculada ao medico selecionado.');
+            throw new RuntimeException('A especialidade escolhida não está vinculada ao médico selecionado.');
         }
     }
 
     private function validateBulkData(array $data): void
     {
         if ($data['medico_id'] <= 0 || $data['especialidade_id'] <= 0 || $data['unidade_id'] <= 0) {
-            throw new RuntimeException('Informe medico, especialidade e unidade.');
+            throw new RuntimeException('Informe médico, especialidade e unidade.');
         }
 
         if ($data['data_inicio'] === '' || $data['data_fim'] === '' || $data['hora_inicio'] === '' || $data['hora_fim'] === '') {
-            throw new RuntimeException('Informe periodo e faixa de horarios.');
+            throw new RuntimeException('Informe período e faixa de horários.');
         }
 
         if ($data['data_inicio'] < date('Y-m-d')) {
-            throw new RuntimeException('A data inicial nao pode estar no passado.');
+            throw new RuntimeException('A data inicial não pode estar no passado.');
         }
 
         if ($data['data_fim'] < $data['data_inicio']) {
@@ -257,11 +262,11 @@ class ScheduleController extends Controller
         }
 
         if ($data['hora_fim'] <= $data['hora_inicio']) {
-            throw new RuntimeException('O horario final deve ser maior que o horario inicial.');
+            throw new RuntimeException('O horário final deve ser maior que o horário inicial.');
         }
 
-        if ($data['duracao'] < 5 || $data['duracao'] > 240) {
-            throw new RuntimeException('A duracao deve estar entre 5 e 240 minutos.');
+        if (!in_array($data['duracao'], [30, 60], true)) {
+            throw new RuntimeException('A duração deve ser de 30 ou 60 minutos.');
         }
 
         if (!$data['dias_semana']) {
@@ -269,7 +274,7 @@ class ScheduleController extends Controller
         }
 
         if (!Doctor::hasSpecialty($data['medico_id'], $data['especialidade_id'])) {
-            throw new RuntimeException('A especialidade escolhida nao esta vinculada ao medico selecionado.');
+            throw new RuntimeException('A especialidade escolhida não está vinculada ao médico selecionado.');
         }
     }
 
@@ -306,10 +311,15 @@ class ScheduleController extends Controller
         }
 
         if (!$rows) {
-            throw new RuntimeException('Nenhum horario foi gerado com os parametros informados.');
+            throw new RuntimeException('Nenhum horário foi gerado com os parâmetros informados.');
         }
 
         return $rows;
+    }
+
+    private function durationInMinutes(string $start, string $end): int
+    {
+        return (int) ((strtotime($end) - strtotime($start)) / 60);
     }
 
     private function summary(array $schedules): array

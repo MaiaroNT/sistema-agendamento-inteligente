@@ -5,11 +5,11 @@
         <main class="col-lg-10 page-shell px-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
-                    <h1 class="h3 mb-1">Relatorio de Fila de Espera</h1>
-                    <p class="text-muted mb-0">Monitore pacientes aguardando e desempenho das ofertas de vaga.</p>
+                    <h1 class="h3 mb-1">Relatório de Fila e Ofertas</h1>
+                    <p class="text-muted mb-0">Monitore pacientes aguardando, ofertas da fila e antecipacoes de consulta.</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
-                    <a class="btn btn-outline-primary" href="<?= e(url('relatorios/consultas')) ?>">Relatorio de consultas</a>
+                    <a class="btn btn-outline-primary" href="<?= e(url('relatorios/consultas')) ?>">Relatório de consultas</a>
                     <a class="btn btn-primary" href="<?= e(url('relatorios/fila-espera?' . http_build_query(array_filter($filters)) . '&export=csv')) ?>">Exportar CSV</a>
                 </div>
             </div>
@@ -22,7 +22,7 @@
                             <input class="form-control" id="data_inicio" type="date" name="data_inicio" value="<?= e($filters['data_inicio'] ?? '') ?>">
                         </div>
                         <div class="col-md-2">
-                            <label class="form-label" for="data_fim">Ate</label>
+                            <label class="form-label" for="data_fim">Até</label>
                             <input class="form-control" id="data_fim" type="date" name="data_fim" value="<?= e($filters['data_fim'] ?? '') ?>">
                         </div>
                         <div class="col-md-3">
@@ -111,7 +111,7 @@
                                             </td>
                                             <td>
                                                 <?= e($item['especialidade']) ?><br>
-                                                <small class="text-muted"><?= e($item['medico'] ?? 'Qualquer medico') ?></small>
+                                                <small class="text-muted"><?= e($item['medico'] ?? 'Qualquer médico') ?></small>
                                             </td>
                                             <td><?= e(date('d/m/Y', strtotime($item['data_desejada']))) ?></td>
                                             <td><span class="badge <?= e(status_badge_class($item['status'])) ?>"><?= e($item['status']) ?></span></td>
@@ -133,21 +133,36 @@
                                 <thead>
                                     <tr>
                                         <th>Paciente</th>
+                                        <th>Tipo</th>
                                         <th>Vaga</th>
+                                        <th>Envio/Prazo</th>
                                         <th>Status</th>
                                         <th>Resposta</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php if (!$offers): ?>
-                                        <tr><td class="text-muted" colspan="4">Nenhuma oferta encontrada.</td></tr>
+                                        <tr><td class="text-muted" colspan="6">Nenhuma oferta encontrada.</td></tr>
                                     <?php endif; ?>
                                     <?php foreach ($offers as $offer): ?>
+                                        <?php $minutesLeft = (int) ceil(((int) ($offer['segundos_restantes'] ?? 0)) / 60); ?>
                                         <tr>
                                             <td><?= e($offer['paciente']) ?></td>
                                             <td>
+                                                <span class="badge text-bg-light text-dark border">
+                                                    <?= ($offer['tipo'] ?? 'fila_espera') === 'antecipacao' ? 'Antecipacao' : 'Fila' ?>
+                                                </span>
+                                            </td>
+                                            <td>
                                                 <?= e(date('d/m/Y', strtotime($offer['data_consulta']))) ?> <?= e(substr($offer['hora_inicio'], 0, 5)) ?><br>
                                                 <small class="text-muted"><?= e($offer['medico']) ?> / <?= e($offer['especialidade']) ?></small>
+                                            </td>
+                                            <td>
+                                                <span class="d-block"><?= e(date('d/m/Y H:i', strtotime($offer['criado_em']))) ?></span>
+                                                <small class="text-muted">
+                                                    Até <?= e(date('d/m/Y H:i', strtotime($offer['expira_em']))) ?>
+                                                    <?= $offer['status'] === 'pendente' && $minutesLeft > 0 ? e(' (' . $minutesLeft . ' min)') : '' ?>
+                                                </small>
                                             </td>
                                             <td><span class="badge <?= e(status_badge_class($offer['status'])) ?>"><?= e($offer['status']) ?></span></td>
                                             <td><?= $offer['respondida_em'] ? e(date('d/m/Y H:i', strtotime($offer['respondida_em']))) : '<span class="text-muted">Pendente</span>' ?></td>

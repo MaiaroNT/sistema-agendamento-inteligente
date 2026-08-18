@@ -34,7 +34,7 @@
                             <input class="form-control" id="data_nascimento" type="date" name="data_nascimento" value="<?= e(old('data_nascimento', $patient['data_nascimento'] ?? '')) ?>">
                         </div>
                         <div class="col-12">
-                            <label class="form-label" for="observacoes">Observacoes</label>
+                            <label class="form-label" for="observacoes">Observações</label>
                             <textarea class="form-control" id="observacoes" name="observacoes" rows="3"><?= e(old('observacoes', $patient['observacoes'] ?? '')) ?></textarea>
                         </div>
                         <div class="col-12">

@@ -64,21 +64,28 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="email">E-mail</label>
-                                <input class="form-control" id="email" type="email" name="email" value="<?= e(old('email')) ?>">
+                                <input class="form-control" id="email" type="email" name="email" value="<?= e(old('email')) ?>" required>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="data_nascimento">Data de nascimento</label>
-                                <input class="form-control" id="data_nascimento" type="date" name="data_nascimento" value="<?= e(old('data_nascimento')) ?>">
+                                <input class="form-control" id="data_nascimento" type="date" name="data_nascimento" value="<?= e(old('data_nascimento')) ?>" required>
                             </div>
                             <div class="col-12">
-                                <label class="form-label" for="observacoes">Observacoes</label>
+                                <label class="form-label" for="observacoes">Observações</label>
                                 <textarea class="form-control" id="observacoes" name="observacoes" rows="3"><?= e(old('observacoes')) ?></textarea>
                             </div>
                             <div class="col-12">
                                 <div class="form-check">
-                                    <input class="form-check-input" id="preferencial" type="checkbox" name="preferencial" value="1" <?= old('preferencial') ? 'checked' : '' ?>>
+                                    <input class="form-check-input" id="preferencial" type="checkbox" name="preferencial" value="1" data-preferential-toggle <?= old('preferencial') ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="preferencial">Sou paciente preferencial</label>
                                 </div>
+                            </div>
+                            <div class="col-12 preferential-reason" data-preferential-reason>
+                                <div class="alert alert-info py-2 mb-2">
+                                    Informe nas observacoes o motivo do atendimento preferencial. Essa justificativa sera salva junto ao cadastro e ao agendamento.
+                                </div>
+                                <label class="form-label" for="motivo_preferencial">Motivo do atendimento preferencial</label>
+                                <textarea class="form-control" id="motivo_preferencial" name="motivo_preferencial" rows="2"><?= e(old('motivo_preferencial')) ?></textarea>
                             </div>
                         </div>
                     </div>

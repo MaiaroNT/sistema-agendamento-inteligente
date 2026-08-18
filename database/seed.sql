@@ -85,12 +85,12 @@ INSERT INTO agendamentos (agenda_id, paciente_id, usuario_id, origem, status, ob
 (11, 6, 2, 'painel', 'cancelado', 'Cancelamento usado para demonstracao de historico.', NOW(), NULL);
 
 INSERT INTO fila_espera (id, paciente_id, especialidade_id, medico_id, data_desejada, hora_inicio, hora_fim, aceita_outro_medico, status, prioridade_manual) VALUES
-(1, 5, 1, 1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '08:00:00', '12:00:00', 1, 'aguardando', 0),
-(2, 2, 1, 1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '08:00:00', '12:00:00', 1, 'aguardando', 0),
-(3, 3, 1, NULL, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '08:00:00', '12:00:00', 1, 'aguardando', 0),
-(4, 6, 3, 2, DATE_ADD(CURDATE(), INTERVAL 2 DAY), '13:00:00', '17:00:00', 0, 'cancelado', 0),
-(5, 4, 1, 2, DATE_ADD(CURDATE(), INTERVAL 2 DAY), '13:00:00', '17:00:00', 1, 'agendado', 0);
+(1, 5, 1, 1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, 1, 'aguardando', 0),
+(2, 2, 1, 1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, 1, 'aguardando', 0),
+(3, 3, 1, NULL, DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, 1, 'aguardando', 0),
+(4, 6, 3, 2, DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, 0, 'cancelado', 0),
+(5, 4, 1, 2, DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, 1, 'agendado', 0);
 
-INSERT INTO ofertas_vaga (fila_espera_id, agenda_id, token, status, expira_em, respondida_em) VALUES
-(5, 6, 'oferta-demo-aceita', 'aceita', DATE_ADD(NOW(), INTERVAL 1 DAY), NOW()),
-(4, 5, 'oferta-demo-recusada', 'recusada', DATE_ADD(NOW(), INTERVAL 1 DAY), NOW());
+INSERT INTO ofertas_vaga (tipo, fila_espera_id, paciente_id, agenda_id, agendamento_origem_id, token, status, expira_em, respondida_em, mensagem_simulada) VALUES
+('fila_espera', 5, 4, 6, NULL, 'oferta-demo-aceita', 'aceita', DATE_ADD(NOW(), INTERVAL 15 MINUTE), NOW(), 'Oferta de demonstracao aceita pela fila de espera.'),
+('fila_espera', 4, 6, 5, NULL, 'oferta-demo-recusada', 'recusada', DATE_ADD(NOW(), INTERVAL 15 MINUTE), NOW(), 'Oferta de demonstracao recusada pela fila de espera.');

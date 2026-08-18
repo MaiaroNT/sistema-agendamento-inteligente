@@ -36,7 +36,7 @@ class SpecialtyController extends Controller
             flash('success', 'Especialidade cadastrada com sucesso.');
             redirect('especialidades');
         } catch (PDOException) {
-            flash('error', 'Nao foi possivel salvar. Verifique se o nome ja foi cadastrado.');
+            flash('error', 'Não foi possível salvar. Verifique se o nome já foi cadastrado.');
             redirect('especialidades/novo');
         }
     }
@@ -46,7 +46,7 @@ class SpecialtyController extends Controller
         $specialty = Specialty::find((int) ($_GET['id'] ?? 0));
 
         if (!$specialty) {
-            flash('error', 'Especialidade nao encontrada.');
+            flash('error', 'Especialidade não encontrada.');
             redirect('especialidades');
         }
 
@@ -69,7 +69,7 @@ class SpecialtyController extends Controller
             flash('success', 'Especialidade atualizada com sucesso.');
             redirect('especialidades');
         } catch (PDOException) {
-            flash('error', 'Nao foi possivel atualizar. Verifique os dados informados.');
+            flash('error', 'Não foi possível atualizar. Verifique os dados informados.');
             redirect('especialidades/editar?id=' . $id);
         }
     }
@@ -80,9 +80,9 @@ class SpecialtyController extends Controller
 
         try {
             Specialty::delete((int) ($_POST['id'] ?? 0));
-            flash('success', 'Especialidade excluida com sucesso.');
+            flash('success', 'Especialidade excluída com sucesso.');
         } catch (PDOException) {
-            flash('error', 'Nao foi possivel excluir. A especialidade pode estar vinculada a medicos ou agendas.');
+            flash('error', 'Não foi possível excluir. A especialidade pode estar vinculada a médicos ou agendas.');
         }
 
         redirect('especialidades');

@@ -123,14 +123,20 @@ CREATE TABLE fila_espera (
 
 CREATE TABLE ofertas_vaga (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    fila_espera_id INT NOT NULL,
+    tipo ENUM('fila_espera', 'antecipacao') NOT NULL DEFAULT 'fila_espera',
+    fila_espera_id INT NULL,
+    paciente_id INT NULL,
     agenda_id INT NOT NULL,
+    agendamento_origem_id INT NULL,
     token VARCHAR(80) NOT NULL UNIQUE,
     status ENUM('pendente', 'aceita', 'recusada', 'expirada') NOT NULL DEFAULT 'pendente',
     expira_em DATETIME NOT NULL,
     respondida_em DATETIME NULL,
+    mensagem_simulada TEXT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_ofertas_fila FOREIGN KEY (fila_espera_id) REFERENCES fila_espera(id),
+    CONSTRAINT fk_ofertas_paciente FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
+    CONSTRAINT fk_ofertas_agendamento_origem FOREIGN KEY (agendamento_origem_id) REFERENCES agendamentos(id),
     CONSTRAINT fk_ofertas_agenda FOREIGN KEY (agenda_id) REFERENCES agendas(id)
 );
 

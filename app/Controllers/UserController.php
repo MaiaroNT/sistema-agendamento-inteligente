@@ -6,13 +6,15 @@ use App\Core\Auth;
 use App\Core\Controller;
 use App\Models\AdminUser;
 use PDOException;
+use RuntimeException;
+use Throwable;
 
 class UserController extends Controller
 {
     public function index(): void
     {
         $this->view('users/index', [
-            'title' => 'Usuarios',
+            'title' => 'Usuários',
             'users' => AdminUser::all(),
         ]);
     }
@@ -20,7 +22,7 @@ class UserController extends Controller
     public function create(): void
     {
         $this->view('users/form', [
-            'title' => 'Novo Usuario',
+            'title' => 'Novo Usuário',
             'adminUser' => null,
             'action' => 'usuarios/salvar',
         ]);
@@ -34,10 +36,10 @@ class UserController extends Controller
         try {
             AdminUser::create($this->data(true));
             unset($_SESSION['_old']);
-            flash('success', 'Usuario cadastrado com sucesso.');
+            flash('success', 'Usuário cadastrado com sucesso.');
             redirect('usuarios');
-        } catch (PDOException) {
-            flash('error', 'Nao foi possivel salvar. Verifique se o e-mail ja foi cadastrado.');
+        } catch (Throwable $exception) {
+            flash('error', $exception instanceof PDOException ? 'Não foi possível salvar. Verifique se o e-mail já foi cadastrado.' : $exception->getMessage());
             redirect('usuarios/novo');
         }
     }
@@ -47,12 +49,12 @@ class UserController extends Controller
         $adminUser = AdminUser::find((int) ($_GET['id'] ?? 0));
 
         if (!$adminUser) {
-            flash('error', 'Usuario nao encontrado.');
+            flash('error', 'Usuário não encontrado.');
             redirect('usuarios');
         }
 
         $this->view('users/form', [
-            'title' => 'Editar Usuario',
+            'title' => 'Editar Usuário',
             'adminUser' => $adminUser,
             'action' => 'usuarios/atualizar?id=' . $adminUser['id'],
         ]);
@@ -67,10 +69,10 @@ class UserController extends Controller
         try {
             AdminUser::update($id, $this->data(false));
             unset($_SESSION['_old']);
-            flash('success', 'Usuario atualizado com sucesso.');
+            flash('success', 'Usuário atualizado com sucesso.');
             redirect('usuarios');
-        } catch (PDOException) {
-            flash('error', 'Nao foi possivel atualizar. Verifique os dados informados.');
+        } catch (Throwable $exception) {
+            flash('error', $exception instanceof PDOException ? 'Não foi possível atualizar. Verifique os dados informados.' : $exception->getMessage());
             redirect('usuarios/editar?id=' . $id);
         }
     }
@@ -81,15 +83,15 @@ class UserController extends Controller
         $id = (int) ($_POST['id'] ?? 0);
 
         if ($id === (int) (Auth::user()['id'] ?? 0)) {
-            flash('error', 'Voce nao pode excluir o proprio usuario logado.');
+            flash('error', 'Você não pode excluir o próprio usuário logado.');
             redirect('usuarios');
         }
 
         try {
             AdminUser::delete($id);
-            flash('success', 'Usuario excluido com sucesso.');
+            flash('success', 'Usuário excluído com sucesso.');
         } catch (PDOException) {
-            flash('error', 'Nao foi possivel excluir. O usuario pode estar vinculado a registros.');
+            flash('error', 'Não foi possível excluir. O usuário pode estar vinculado a registros.');
         }
 
         redirect('usuarios');
@@ -99,12 +101,18 @@ class UserController extends Controller
     {
         $password = trim($_POST['senha'] ?? '');
 
-        return [
+        $data = [
             'nome' => trim($_POST['nome'] ?? ''),
-            'email' => trim($_POST['email'] ?? ''),
+            'email' => normalize_email($_POST['email'] ?? '') ?? '',
             'senha' => $password !== '' ? password_hash($password, PASSWORD_DEFAULT) : ($passwordRequired ? password_hash('123456', PASSWORD_DEFAULT) : ''),
             'perfil' => $_POST['perfil'] ?? 'atendente',
             'status' => $_POST['status'] ?? 'ativo',
         ];
+
+        if ($data['email'] === '' || !is_valid_email_value($data['email'])) {
+            throw new RuntimeException('Informe um e-mail valido.');
+        }
+
+        return $data;
     }
 }

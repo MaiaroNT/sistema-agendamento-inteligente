@@ -5,7 +5,7 @@
         <main class="col-lg-10 page-shell px-4">
             <div class="mb-4">
                 <h1 class="h3 mb-1"><?= e($title) ?></h1>
-                <p class="text-muted mb-0">Informe as preferencias para compatibilidade com vagas canceladas.</p>
+                <p class="text-muted mb-0">Informe paciente, data e especialidade. Os horários ofertados seguem a agenda cadastrada do médico.</p>
             </div>
 
             <form class="card" method="post" action="<?= e(url($action)) ?>">
@@ -36,9 +36,9 @@
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label" for="medico_id">Medico desejado</label>
+                            <label class="form-label" for="medico_id">Médico desejado</label>
                             <select class="form-select" id="medico_id" name="medico_id" data-doctor-select>
-                                <option value="">Qualquer medico</option>
+                                <option value="">Qualquer médico</option>
                                 <?php foreach ($doctors as $doctor): ?>
                                     <option value="<?= e($doctor['id']) ?>" data-specialties="<?= e($doctor['especialidade_ids'] ?? '') ?>" <?= (string) old('medico_id') === (string) $doctor['id'] ? 'selected' : '' ?>>
                                         <?= e($doctor['nome']) ?>
@@ -46,26 +46,18 @@
                                 <?php endforeach; ?>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <label class="form-label" for="data_desejada">Data desejada</label>
                             <input class="form-control" id="data_desejada" type="date" name="data_desejada" value="<?= e(old('data_desejada')) ?>" required>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label" for="hora_inicio">Horario inicial</label>
-                            <input class="form-control" id="hora_inicio" type="time" name="hora_inicio" value="<?= e(old('hora_inicio')) ?>">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label" for="hora_fim">Horario final</label>
-                            <input class="form-control" id="hora_fim" type="time" name="hora_fim" value="<?= e(old('hora_fim')) ?>">
-                        </div>
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <label class="form-label" for="prioridade_manual">Prioridade manual</label>
                             <input class="form-control" id="prioridade_manual" type="number" name="prioridade_manual" value="<?= e(old('prioridade_manual', 0)) ?>" min="0">
                         </div>
-                        <div class="col-12">
+                        <div class="col-12" data-doctor-flexibility>
                             <div class="form-check">
-                                <input class="form-check-input" id="aceita_outro_medico" type="checkbox" name="aceita_outro_medico" value="1" <?= old('aceita_outro_medico', 1) ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="aceita_outro_medico">Aceita outro medico da mesma especialidade</label>
+                                <input class="form-check-input" id="aceita_outro_medico" type="checkbox" name="aceita_outro_medico" value="1" <?= old('aceita_outro_medico') ? 'checked' : '' ?>>
+                                <label class="form-check-label" for="aceita_outro_medico">Se este médico não tiver vaga, aceita outro da mesma especialidade</label>
                             </div>
                         </div>
                     </div>

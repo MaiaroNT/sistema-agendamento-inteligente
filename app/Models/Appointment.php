@@ -18,7 +18,7 @@ class Appointment
             $schedule = $statement->fetch();
 
             if (!$schedule || $schedule['status'] !== 'disponivel') {
-                throw new \RuntimeException('Horario indisponivel.');
+                throw new \RuntimeException('Horário indisponível.');
             }
 
             if (Offer::hasPendingForSchedule($scheduleId)) {
@@ -60,7 +60,7 @@ class Appointment
             $schedule = $statement->fetch();
 
             if (!$schedule || $schedule['status'] !== 'disponivel') {
-                throw new \RuntimeException('Horario indisponivel.');
+                throw new \RuntimeException('Horário indisponível.');
             }
 
             if (Offer::hasPendingForSchedule($scheduleId)) {
@@ -91,7 +91,7 @@ class Appointment
         }
     }
 
-    public static function cancelBySchedule(int $scheduleId): void
+    public static function cancelBySchedule(int $scheduleId): int
     {
         $pdo = Database::connection();
         $pdo->beginTransaction();
@@ -105,11 +105,13 @@ class Appointment
             $statement->execute(['agenda_id' => $scheduleId]);
 
             if ($statement->rowCount() === 0) {
-                throw new \RuntimeException('Consulta ativa nao encontrada.');
+                throw new \RuntimeException('Consulta ativa não encontrada.');
             }
 
             $pdo->prepare("UPDATE agendas SET status = 'disponivel' WHERE id = :id")->execute(['id' => $scheduleId]);
             $pdo->commit();
+
+            return $scheduleId;
         } catch (Throwable $exception) {
             $pdo->rollBack();
             throw $exception;
@@ -119,7 +121,7 @@ class Appointment
     public static function finishBySchedule(int $scheduleId, string $status): void
     {
         if (!in_array($status, ['concluido', 'faltou'], true)) {
-            throw new \RuntimeException('Status de finalizacao invalido.');
+            throw new \RuntimeException('Status de finalização inválido.');
         }
 
         $pdo = Database::connection();
@@ -137,7 +139,7 @@ class Appointment
             ]);
 
             if ($statement->rowCount() === 0) {
-                throw new \RuntimeException('Consulta ativa nao encontrada.');
+                throw new \RuntimeException('Consulta ativa não encontrada.');
             }
 
             $pdo->prepare("UPDATE agendas SET status = 'concluido' WHERE id = :id")->execute(['id' => $scheduleId]);
@@ -174,7 +176,7 @@ class Appointment
         return $appointment ?: null;
     }
 
-    public static function cancelByToken(string $token): void
+    public static function cancelByToken(string $token): int
     {
         $pdo = Database::connection();
         $pdo->beginTransaction();
@@ -191,7 +193,7 @@ class Appointment
             $appointment = $statement->fetch();
 
             if (!$appointment || $appointment['status'] !== 'agendado') {
-                throw new \RuntimeException('Consulta indisponivel para cancelamento.');
+                throw new \RuntimeException('Consulta indisponível para cancelamento.');
             }
 
             $pdo->prepare("
@@ -202,6 +204,8 @@ class Appointment
 
             $pdo->prepare("UPDATE agendas SET status = 'disponivel' WHERE id = :id")->execute(['id' => $appointment['agenda_id']]);
             $pdo->commit();
+
+            return (int) $appointment['agenda_id'];
         } catch (Throwable $exception) {
             $pdo->rollBack();
             throw $exception;
@@ -238,7 +242,7 @@ class Appointment
         return $statement->fetchAll();
     }
 
-    public static function cancelByCpf(int $appointmentId, string $cpf): void
+    public static function cancelByCpf(int $appointmentId, string $cpf): int
     {
         $cpf = self::onlyDigits($cpf);
         $pdo = Database::connection();
@@ -272,6 +276,8 @@ class Appointment
 
             $pdo->prepare("UPDATE agendas SET status = 'disponivel' WHERE id = :id")->execute(['id' => $appointment['agenda_id']]);
             $pdo->commit();
+
+            return (int) $appointment['agenda_id'];
         } catch (Throwable $exception) {
             $pdo->rollBack();
             throw $exception;

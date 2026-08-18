@@ -22,7 +22,7 @@ class DoctorController extends Controller
     public function create(): void
     {
         $this->view('doctors/form', [
-            'title' => 'Novo Medico',
+            'title' => 'Novo Médico',
             'doctor' => null,
             'selectedSpecialties' => [],
             'specialties' => Specialty::active(),
@@ -40,10 +40,10 @@ class DoctorController extends Controller
             $this->validateSpecialties($specialtyIds);
             Doctor::create($this->data(), $specialtyIds);
             unset($_SESSION['_old']);
-            flash('success', 'Medico cadastrado com sucesso.');
+            flash('success', 'Médico cadastrado com sucesso.');
             redirect('medicos');
         } catch (Throwable $exception) {
-            flash('error', $exception instanceof PDOException ? 'Nao foi possivel salvar. Verifique CRM e especialidades.' : $exception->getMessage());
+            flash('error', $exception instanceof PDOException ? 'Não foi possível salvar. Verifique CRM e especialidades.' : $exception->getMessage());
             redirect('medicos/novo');
         }
     }
@@ -53,12 +53,12 @@ class DoctorController extends Controller
         $doctor = Doctor::find((int) ($_GET['id'] ?? 0));
 
         if (!$doctor) {
-            flash('error', 'Medico nao encontrado.');
+            flash('error', 'Médico não encontrado.');
             redirect('medicos');
         }
 
         $this->view('doctors/form', [
-            'title' => 'Editar Medico',
+            'title' => 'Editar Médico',
             'doctor' => $doctor,
             'selectedSpecialties' => Doctor::specialtyIds((int) $doctor['id']),
             'specialties' => Specialty::active(),
@@ -77,10 +77,10 @@ class DoctorController extends Controller
             $this->validateSpecialties($specialtyIds);
             Doctor::update($id, $this->data(), $specialtyIds);
             unset($_SESSION['_old']);
-            flash('success', 'Medico atualizado com sucesso.');
+            flash('success', 'Médico atualizado com sucesso.');
             redirect('medicos');
         } catch (Throwable $exception) {
-            flash('error', $exception instanceof PDOException ? 'Nao foi possivel atualizar. Verifique CRM e especialidades.' : $exception->getMessage());
+            flash('error', $exception instanceof PDOException ? 'Não foi possível atualizar. Verifique CRM e especialidades.' : $exception->getMessage());
             redirect('medicos/editar?id=' . $id);
         }
     }
@@ -91,9 +91,9 @@ class DoctorController extends Controller
 
         try {
             Doctor::delete((int) ($_POST['id'] ?? 0));
-            flash('success', 'Medico excluido com sucesso.');
+            flash('success', 'Médico excluído com sucesso.');
         } catch (PDOException) {
-            flash('error', 'Nao foi possivel excluir. O medico pode estar vinculado a agendas.');
+            flash('error', 'Não foi possível excluir. O médico pode estar vinculado a agendas.');
         }
 
         redirect('medicos');
@@ -101,13 +101,23 @@ class DoctorController extends Controller
 
     private function data(): array
     {
-        return [
+        $data = [
             'nome' => trim($_POST['nome'] ?? ''),
             'crm' => trim($_POST['crm'] ?? ''),
-            'email' => nullable($_POST['email'] ?? ''),
-            'telefone' => nullable($_POST['telefone'] ?? ''),
+            'email' => normalize_email($_POST['email'] ?? ''),
+            'telefone' => format_phone($_POST['telefone'] ?? ''),
             'status' => $_POST['status'] ?? 'ativo',
         ];
+
+        if (!is_valid_email_value($data['email'])) {
+            throw new RuntimeException('Informe um e-mail valido.');
+        }
+
+        if ($data['telefone'] !== null && !is_valid_phone($data['telefone'])) {
+            throw new RuntimeException('Informe um telefone valido com DDD.');
+        }
+
+        return $data;
     }
 
     private function validateSpecialties(array $specialtyIds): void
@@ -115,7 +125,7 @@ class DoctorController extends Controller
         $specialtyIds = array_filter(array_map('intval', $specialtyIds));
 
         if (!$specialtyIds) {
-            throw new RuntimeException('Selecione pelo menos uma especialidade para o medico.');
+            throw new RuntimeException('Selecione pelo menos uma especialidade para o médico.');
         }
     }
 }
