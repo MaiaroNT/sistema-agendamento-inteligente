@@ -1,0 +1,5 @@
+O BANCO DE DADOS DEVE SER CRIADO COM O NOME: 
+
+fila_inteligente
+
+e ser realizado a importação do arquivo para funcionamento do sistema

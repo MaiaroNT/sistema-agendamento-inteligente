@@ -1,0 +1,27 @@
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencias e pacotes
+vendor/
+node_modules/
+
+# Logs e arquivos temporarios
+*.log
+*.tmp
+*.cache
+
+# Ambiente local
+.env
+config/mail.local.php
+
+# Uploads e arquivos gerados localmente
+public/uploads/
+storage/
+
+# Backups de banco exportados manualmente
+*.bak
+*.sql.gz
+*.zip
