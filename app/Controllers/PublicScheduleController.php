@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Core\Controller;
+use App\Models\AccessAttempt;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Offer;
@@ -16,6 +17,9 @@ use Throwable;
 
 class PublicScheduleController extends Controller
 {
+    private const CPF_LOOKUP_MAX_ATTEMPTS = 20;
+    private const CPF_LOOKUP_DECAY_MINUTES = 10;
+
     public function index(): void
     {
         $filters = [
@@ -95,13 +99,18 @@ class PublicScheduleController extends Controller
     public function myAppointments(): void
     {
         $cpf = format_cpf($_GET['cpf'] ?? '') ?? '';
+        $blocked = $cpf !== '' && !$this->guardCpfLookup();
+
+        if ($blocked) {
+            $cpf = '';
+        }
 
         $this->view('public_schedules/my_appointments', [
             'title' => 'Minhas Consultas',
             'cpf' => $cpf,
-            'appointments' => $cpf !== '' && is_valid_cpf($cpf) ? Appointment::findByPatientCpf($cpf) : [],
-            'waitlistItems' => $cpf !== '' && is_valid_cpf($cpf) ? Waitlist::findByPatientCpf($cpf) : [],
-            'searched' => $cpf !== '',
+            'appointments' => !$blocked && $cpf !== '' && is_valid_cpf($cpf) ? Appointment::findByPatientCpf($cpf) : [],
+            'waitlistItems' => !$blocked && $cpf !== '' && is_valid_cpf($cpf) ? Waitlist::findByPatientCpf($cpf) : [],
+            'searched' => !$blocked && $cpf !== '',
         ]);
     }
 
@@ -109,6 +118,10 @@ class PublicScheduleController extends Controller
     {
         verify_csrf();
         $cpf = format_cpf($_POST['cpf'] ?? '') ?? '';
+
+        if (!$this->guardCpfLookup()) {
+            redirect('minhas-consultas');
+        }
 
         try {
             if (!is_valid_cpf($cpf)) {
@@ -130,6 +143,10 @@ class PublicScheduleController extends Controller
     {
         verify_csrf();
         $cpf = format_cpf($_POST['cpf'] ?? '') ?? '';
+
+        if (!$this->guardCpfLookup()) {
+            redirect('minhas-consultas');
+        }
 
         try {
             if (!is_valid_cpf($cpf)) {
@@ -224,6 +241,20 @@ class PublicScheduleController extends Controller
         $preferenceNote = 'Paciente declarou atendimento preferencial. Motivo: ' . $reason;
 
         return $notes ? $notes . "\n" . $preferenceNote : $preferenceNote;
+    }
+
+    private function guardCpfLookup(): bool
+    {
+        $key = 'cpf_lookup:' . client_ip();
+
+        if (AccessAttempt::tooManyAttempts($key)) {
+            flash('error', rate_limit_wait_message(AccessAttempt::secondsUntilAvailable($key)));
+            return false;
+        }
+
+        AccessAttempt::hit($key, self::CPF_LOOKUP_MAX_ATTEMPTS, self::CPF_LOOKUP_DECAY_MINUTES);
+
+        return true;
     }
 
     private function processReleasedSchedule(int $scheduleId): void

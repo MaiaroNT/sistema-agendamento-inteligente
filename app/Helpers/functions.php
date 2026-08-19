@@ -173,6 +173,7 @@ function system_action_label(?string $action): string
 {
     return match ($action) {
         'login' => 'Login',
+        'login_bloqueado' => 'Login bloqueado por excesso de tentativas',
         'logout' => 'Logout',
         'agendamento_criado' => 'Agendamento criado',
         'agendamento_publico' => 'Agendamento público',
@@ -211,4 +212,16 @@ function verify_csrf(): void
         http_response_code(419);
         exit('Sessao expirada. Volte e tente novamente.');
     }
+}
+
+function client_ip(): string
+{
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
+function rate_limit_wait_message(int $seconds): string
+{
+    $minutes = max(1, (int) ceil($seconds / 60));
+
+    return 'Muitas tentativas. Aguarde ' . $minutes . ' minuto' . ($minutes > 1 ? 's' : '') . ' e tente novamente.';
 }
