@@ -191,6 +191,7 @@ function system_action_label(?string $action): string
         'oferta_recusada' => 'Oferta recusada',
         'email_oferta_enviado' => 'E-mail de oferta enviado',
         'email_oferta_falhou' => 'Falha no envio de e-mail',
+        'erro_sistema' => 'Erro do sistema',
         default => $action ? str_replace('_', ' ', ucfirst($action)) : '-',
     };
 }

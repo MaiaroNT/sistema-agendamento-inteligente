@@ -16,6 +16,7 @@ node_modules/
 # Ambiente local
 .env
 config/mail.local.php
+config/app.local.php
 
 # Uploads e arquivos gerados localmente
 public/uploads/

@@ -98,6 +98,16 @@ Configuração padrão usada:
 - Porta: `465`
 - Criptografia: `ssl`
 
+## Modo debug (exibir erros na tela)
+
+Por padrão o sistema roda com `debug = false`: qualquer exceção não tratada ou erro fatal mostra uma página genérica para quem está navegando, e o detalhe técnico fica registrado em `Logs` (`/relatorios/logs`) e no log de erro do PHP/Apache. Esse é o modo recomendado, inclusive em ambiente de apresentação/produção.
+
+Para ver o erro completo do PHP na tela durante o desenvolvimento local:
+
+1. Copie `config/app.local.example.php` para `config/app.local.php`.
+2. Mantenha `debug` como `true`.
+3. Não versionar `config/app.local.php`; ele já está no `.gitignore`.
+
 Quando uma oferta de vaga for criada, o sistema tenta enviar o e-mail para o paciente. Se o envio falhar, a oferta continua válida e a falha fica registrada em `Logs`.
 
 ## Roteiro de demonstração
