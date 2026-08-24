@@ -239,7 +239,7 @@ class Appointment
 
     public static function findByPatientCpf(string $cpf): array
     {
-        $cpf = self::onlyDigits($cpf);
+        $cpf = format_cpf($cpf) ?? '';
 
         if ($cpf === '') {
             return [];
@@ -256,7 +256,7 @@ class Appointment
             INNER JOIN especialidades e ON e.id = ag.especialidade_id
             INNER JOIN medicos m ON m.id = ag.medico_id
             INNER JOIN unidades u ON u.id = ag.unidade_id
-            WHERE REPLACE(REPLACE(REPLACE(p.cpf, '.', ''), '-', ''), ' ', '') = :cpf
+            WHERE p.cpf = :cpf
             ORDER BY
                 FIELD(a.status, 'agendado', 'cancelado', 'concluido', 'faltou'),
                 ag.data_consulta ASC,
@@ -269,7 +269,7 @@ class Appointment
 
     public static function cancelByCpf(int $appointmentId, string $cpf): int
     {
-        $cpf = self::onlyDigits($cpf);
+        $cpf = format_cpf($cpf) ?? '';
         $pdo = Database::connection();
         $pdo->beginTransaction();
 
@@ -279,7 +279,7 @@ class Appointment
                 FROM agendamentos a
                 INNER JOIN pacientes p ON p.id = a.paciente_id
                 WHERE a.id = :id
-                  AND REPLACE(REPLACE(REPLACE(p.cpf, '.', ''), '-', ''), ' ', '') = :cpf
+                  AND p.cpf = :cpf
                 LIMIT 1
                 FOR UPDATE
             ");
@@ -324,10 +324,5 @@ class Appointment
     private static function generateCancellationToken(): string
     {
         return bin2hex(random_bytes(32));
-    }
-
-    private static function onlyDigits(string $value): string
-    {
-        return preg_replace('/\D+/', '', $value) ?? '';
     }
 }

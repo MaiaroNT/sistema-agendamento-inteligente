@@ -107,6 +107,21 @@ function is_valid_email_value(mixed $value): bool
     return $email === null || filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
+function validate_contact_formats(?string $cpf, ?string $telefone, ?string $email): void
+{
+    if (!is_valid_cpf($cpf)) {
+        throw new RuntimeException('Informe um CPF válido no formato 000.000.000-00.');
+    }
+
+    if (!is_valid_phone($telefone)) {
+        throw new RuntimeException('Informe um telefone válido com DDD.');
+    }
+
+    if (!is_valid_email_value($email)) {
+        throw new RuntimeException('Informe um e-mail válido.');
+    }
+}
+
 function active_route(string $path): string
 {
     $current = trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '', '/');

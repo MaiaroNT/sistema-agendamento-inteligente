@@ -72,6 +72,8 @@ Se você já possui uma base criada antes da separação dos status da fila, exe
 
 Se você já possui uma base criada antes da proteção contra força bruta no login e na consulta pública por CPF, execute também `database/update_rate_limit.sql`.
 
+Se você já possui uma base criada antes dos índices de performance em agenda, fila, ofertas e logs, execute também `database/update_indices_performance.sql`.
+
 Login inicial:
 
 - E-mail: `admin@filaclin.test`

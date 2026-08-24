@@ -84,7 +84,8 @@ CREATE TABLE agendas (
     CONSTRAINT fk_agendas_medico FOREIGN KEY (medico_id) REFERENCES medicos(id),
     CONSTRAINT fk_agendas_especialidade FOREIGN KEY (especialidade_id) REFERENCES especialidades(id),
     CONSTRAINT fk_agendas_unidade FOREIGN KEY (unidade_id) REFERENCES unidades(id),
-    UNIQUE KEY uq_agenda_medico_horario (medico_id, data_consulta, hora_inicio)
+    UNIQUE KEY uq_agenda_medico_horario (medico_id, data_consulta, hora_inicio),
+    INDEX idx_agendas_status_data (status, data_consulta)
 );
 
 CREATE TABLE agendamentos (
@@ -119,7 +120,8 @@ CREATE TABLE fila_espera (
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_fila_paciente FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
     CONSTRAINT fk_fila_especialidade FOREIGN KEY (especialidade_id) REFERENCES especialidades(id),
-    CONSTRAINT fk_fila_medico FOREIGN KEY (medico_id) REFERENCES medicos(id)
+    CONSTRAINT fk_fila_medico FOREIGN KEY (medico_id) REFERENCES medicos(id),
+    INDEX idx_fila_status (status)
 );
 
 CREATE TABLE ofertas_vaga (
@@ -138,7 +140,8 @@ CREATE TABLE ofertas_vaga (
     CONSTRAINT fk_ofertas_fila FOREIGN KEY (fila_espera_id) REFERENCES fila_espera(id),
     CONSTRAINT fk_ofertas_paciente FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
     CONSTRAINT fk_ofertas_agendamento_origem FOREIGN KEY (agendamento_origem_id) REFERENCES agendamentos(id),
-    CONSTRAINT fk_ofertas_agenda FOREIGN KEY (agenda_id) REFERENCES agendas(id)
+    CONSTRAINT fk_ofertas_agenda FOREIGN KEY (agenda_id) REFERENCES agendas(id),
+    INDEX idx_ofertas_status (status)
 );
 
 CREATE TABLE logs_sistema (
@@ -147,7 +150,8 @@ CREATE TABLE logs_sistema (
     acao VARCHAR(120) NOT NULL,
     descricao TEXT NULL,
     criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_logs_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+    CONSTRAINT fk_logs_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
+    INDEX idx_logs_criado_em (criado_em)
 );
 
 CREATE TABLE tentativas_acesso (

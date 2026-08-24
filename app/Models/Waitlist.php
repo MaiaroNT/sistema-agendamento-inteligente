@@ -120,7 +120,7 @@ class Waitlist
     public static function findByPatientCpf(string $cpf): array
     {
         self::expireDeadlines();
-        $cpf = only_digits($cpf);
+        $cpf = format_cpf($cpf) ?? '';
 
         if ($cpf === '') {
             return [];
@@ -133,7 +133,7 @@ class Waitlist
             INNER JOIN pacientes p ON p.id = f.paciente_id
             INNER JOIN especialidades e ON e.id = f.especialidade_id
             LEFT JOIN medicos m ON m.id = f.medico_id
-            WHERE REPLACE(REPLACE(REPLACE(p.cpf, '.', ''), '-', ''), ' ', '') = :cpf
+            WHERE p.cpf = :cpf
             ORDER BY
                 FIELD(f.status, 'aguardando', 'ofertado', 'agendado', 'vencido', 'cancelado'),
                 f.data_desejada ASC,
@@ -146,7 +146,7 @@ class Waitlist
 
     public static function cancelByCpf(int $waitlistId, string $cpf): array
     {
-        $cpf = only_digits($cpf);
+        $cpf = format_cpf($cpf) ?? '';
         $pdo = Database::connection();
         $pdo->beginTransaction();
 
@@ -156,7 +156,7 @@ class Waitlist
                 FROM fila_espera f
                 INNER JOIN pacientes p ON p.id = f.paciente_id
                 WHERE f.id = :id
-                  AND REPLACE(REPLACE(REPLACE(p.cpf, '.', ''), '-', ''), ' ', '') = :cpf
+                  AND p.cpf = :cpf
                 LIMIT 1
                 FOR UPDATE
             ");

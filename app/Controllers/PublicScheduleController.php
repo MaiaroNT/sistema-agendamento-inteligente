@@ -202,17 +202,7 @@ class PublicScheduleController extends Controller
             throw new RuntimeException('Informe nome, CPF, telefone, e-mail e data de nascimento para confirmar o agendamento.');
         }
 
-        if (!is_valid_cpf($data['cpf'])) {
-            throw new RuntimeException('Informe um CPF válido no formato 000.000.000-00.');
-        }
-
-        if (!is_valid_phone($data['telefone'])) {
-            throw new RuntimeException('Informe um telefone válido com DDD.');
-        }
-
-        if (!is_valid_email_value($data['email'])) {
-            throw new RuntimeException('Informe um e-mail válido.');
-        }
+        validate_contact_formats($data['cpf'], $data['telefone'], $data['email']);
 
         if ((int) $data['preferencial'] === 1 && nullable($_POST['motivo_preferencial'] ?? '') === null) {
             throw new RuntimeException('Informe o motivo do atendimento preferencial nas observações.');

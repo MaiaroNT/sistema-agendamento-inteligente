@@ -120,17 +120,7 @@ class PublicWaitlistController extends Controller
             throw new RuntimeException('Informe nome, CPF, telefone, e-mail e data de nascimento para entrar na fila.');
         }
 
-        if (!is_valid_cpf($_POST['cpf'] ?? '')) {
-            throw new RuntimeException('Informe um CPF válido no formato 000.000.000-00.');
-        }
-
-        if (!is_valid_phone($_POST['telefone'] ?? '')) {
-            throw new RuntimeException('Informe um telefone válido com DDD.');
-        }
-
-        if (!is_valid_email_value($_POST['email'] ?? '')) {
-            throw new RuntimeException('Informe um e-mail válido.');
-        }
+        validate_contact_formats($_POST['cpf'] ?? '', $_POST['telefone'] ?? '', $_POST['email'] ?? '');
 
         if (isset($_POST['preferencial']) && nullable($_POST['motivo_preferencial'] ?? '') === null) {
             throw new RuntimeException('Informe o motivo do atendimento preferencial nas observações.');
