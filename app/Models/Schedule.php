@@ -133,6 +133,16 @@ class Schedule
         if (!empty($filters['data_consulta'])) {
             $sql .= ' AND ag.data_consulta = :data_consulta';
             $params['data_consulta'] = $filters['data_consulta'];
+        } else {
+            if (!empty($filters['data_inicio'])) {
+                $sql .= ' AND ag.data_consulta >= :data_inicio';
+                $params['data_inicio'] = $filters['data_inicio'];
+            }
+
+            if (!empty($filters['data_fim'])) {
+                $sql .= ' AND ag.data_consulta <= :data_fim';
+                $params['data_fim'] = $filters['data_fim'];
+            }
         }
 
         if (!empty($filters['unidade_id'])) {

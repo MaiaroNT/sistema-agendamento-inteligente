@@ -6,7 +6,10 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h1 class="h3 mb-1">Relatório de Fila e Ofertas</h1>
-                    <p class="text-muted mb-0">Monitore pacientes aguardando, ofertas da fila e antecipações de consulta.</p>
+                    <p class="text-muted mb-0">
+                        Monitore pacientes aguardando, ofertas da fila e antecipações de consulta.
+                        <?= $viewMode === 'tudo' ? 'Exibindo todo o histórico.' : 'Exibindo o mês atual.' ?>
+                    </p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-outline-primary" href="<?= e(url('relatorios/consultas')) ?>">Relatório de consultas</a>
@@ -15,8 +18,14 @@
                 </div>
             </div>
 
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <a class="btn btn-sm <?= $viewMode === 'mes' ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= e(url('relatorios/fila-espera')) ?>">Mês atual</a>
+                <a class="btn btn-sm <?= $viewMode === 'tudo' ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= e(url('relatorios/fila-espera?visualizacao=tudo')) ?>">Ver todo o histórico</a>
+            </div>
+
             <form class="card mb-4" method="get" action="<?= e(url('relatorios/fila-espera')) ?>">
                 <div class="card-body">
+                    <input type="hidden" name="visualizacao" value="<?= e($viewMode) ?>">
                     <div class="row g-3 align-items-end">
                         <div class="col-md-2">
                             <label class="form-label" for="data_inicio">De</label>

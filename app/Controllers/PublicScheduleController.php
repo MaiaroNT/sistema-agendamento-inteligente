@@ -22,6 +22,8 @@ class PublicScheduleController extends Controller
 
     public function index(): void
     {
+        $viewMode = ($_GET['visualizacao'] ?? 'proximos') === 'toda' ? 'toda' : 'proximos';
+
         $filters = [
             'data_consulta' => nullable($_GET['data_consulta'] ?? ''),
             'unidade_id' => nullable($_GET['unidade_id'] ?? ''),
@@ -29,9 +31,15 @@ class PublicScheduleController extends Controller
             'especialidade_id' => nullable($_GET['especialidade_id'] ?? ''),
         ];
 
+        if ($viewMode === 'proximos' && !$filters['data_consulta']) {
+            $filters['data_inicio'] = date('Y-m-d');
+            $filters['data_fim'] = date('Y-m-d', strtotime('+6 days'));
+        }
+
         $this->view('public_schedules/index', [
             'title' => 'Horários Disponíveis',
             'filters' => $filters,
+            'viewMode' => $viewMode,
             'schedules' => Schedule::publicAvailable($filters),
             'units' => Unit::active(),
             'specialties' => Specialty::active(),

@@ -67,6 +67,32 @@ function is_valid_cpf(mixed $value): bool
     return strlen($cpf) === 11;
 }
 
+function is_valid_cpf_checksum(mixed $value): bool
+{
+    $cpf = only_digits($value);
+
+    if (strlen($cpf) !== 11 || preg_match('/^(\d)\1{10}$/', $cpf) === 1) {
+        return false;
+    }
+
+    for ($position = 9; $position <= 10; $position++) {
+        $sum = 0;
+
+        for ($i = 0; $i < $position; $i++) {
+            $sum += ((int) $cpf[$i]) * (($position + 1) - $i);
+        }
+
+        $checkDigit = ($sum * 10) % 11;
+        $checkDigit = $checkDigit === 10 ? 0 : $checkDigit;
+
+        if ($checkDigit !== (int) $cpf[$position]) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 function format_phone(mixed $value): ?string
 {
     $digits = only_digits($value);
@@ -109,7 +135,7 @@ function is_valid_email_value(mixed $value): bool
 
 function validate_contact_formats(?string $cpf, ?string $telefone, ?string $email): void
 {
-    if (!is_valid_cpf($cpf)) {
+    if (!is_valid_cpf_checksum($cpf)) {
         throw new RuntimeException('Informe um CPF válido no formato 000.000.000-00.');
     }
 
@@ -209,6 +235,19 @@ function system_action_label(?string $action): string
         'erro_sistema' => 'Erro do sistema',
         default => $action ? str_replace('_', ' ', ucfirst($action)) : '-',
     };
+}
+
+function csv_safe_value(mixed $value): mixed
+{
+    if (!is_string($value) || $value === '') {
+        return $value;
+    }
+
+    if (in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+        return "'" . $value;
+    }
+
+    return $value;
 }
 
 function csrf_token(): string

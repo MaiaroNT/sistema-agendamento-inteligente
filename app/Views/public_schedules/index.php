@@ -1,9 +1,11 @@
 <main class="page-shell">
     <div class="container">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
             <div>
                 <h1 class="h3 mb-1">Horários disponíveis</h1>
-                <p class="text-muted mb-0">Consulte vagas disponíveis e solicite seu agendamento.</p>
+                <p class="text-muted mb-0">
+                    <?= $viewMode === 'toda' ? 'Exibindo todos os horários disponíveis.' : 'Exibindo os próximos 7 dias com horários disponíveis.' ?>
+                </p>
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <a class="btn btn-outline-primary" href="<?= e(url('minhas-consultas')) ?>">Minhas consultas</a>
@@ -11,8 +13,16 @@
             </div>
         </div>
 
+        <?php if (!($filters['data_consulta'] ?? '')): ?>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a class="btn btn-sm <?= $viewMode === 'proximos' ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= e(url('horarios')) ?>">Próximos 7 dias</a>
+                <a class="btn btn-sm <?= $viewMode === 'toda' ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= e(url('horarios?visualizacao=toda')) ?>">Ver agenda completa</a>
+            </div>
+        <?php endif; ?>
+
         <form class="card mb-4" method="get" action="<?= e(url('horarios')) ?>">
             <div class="card-body">
+                <input type="hidden" name="visualizacao" value="<?= e($viewMode) ?>">
                 <div class="row g-3 align-items-end" data-linked-medico-especialidade>
                     <div class="col-md-3">
                         <label class="form-label" for="data_consulta">Data</label>

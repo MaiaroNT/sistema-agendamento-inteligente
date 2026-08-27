@@ -272,6 +272,12 @@ class ScheduleController extends Controller
             throw new RuntimeException('A data final deve ser igual ou posterior a data inicial.');
         }
 
+        $intervalDays = (new \DateTimeImmutable($data['data_inicio']))->diff(new \DateTimeImmutable($data['data_fim']))->days;
+
+        if ($intervalDays > 180) {
+            throw new RuntimeException('O período de geração não pode ultrapassar 180 dias.');
+        }
+
         if ($data['hora_fim'] <= $data['hora_inicio']) {
             throw new RuntimeException('O horário final deve ser maior que o horário inicial.');
         }

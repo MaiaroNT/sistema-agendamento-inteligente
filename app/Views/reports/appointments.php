@@ -10,7 +10,10 @@ $formatPercent = fn ($value): string => number_format((float) $value, 1, ',', '.
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h1 class="h3 mb-1">Relatório de Consultas</h1>
-                    <p class="text-muted mb-0">Acompanhe consultas por período, médico, especialidade e status.</p>
+                    <p class="text-muted mb-0">
+                        Acompanhe consultas por período, médico, especialidade e status.
+                        <?= $viewMode === 'tudo' ? 'Exibindo todo o histórico.' : 'Exibindo o mês atual.' ?>
+                    </p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-outline-primary" href="<?= e(url('relatorios/fila-espera')) ?>">Relatório da fila</a>
@@ -19,8 +22,14 @@ $formatPercent = fn ($value): string => number_format((float) $value, 1, ',', '.
                 </div>
             </div>
 
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <a class="btn btn-sm <?= $viewMode === 'mes' ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= e(url('relatorios/consultas')) ?>">Mês atual</a>
+                <a class="btn btn-sm <?= $viewMode === 'tudo' ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= e(url('relatorios/consultas?visualizacao=tudo')) ?>">Ver todo o histórico</a>
+            </div>
+
             <form class="card mb-4" method="get" action="<?= e(url('relatorios/consultas')) ?>">
                 <div class="card-body">
+                    <input type="hidden" name="visualizacao" value="<?= e($viewMode) ?>">
                     <div class="row g-3 align-items-end">
                         <div class="col-md-2">
                             <label class="form-label" for="data_inicio">De</label>

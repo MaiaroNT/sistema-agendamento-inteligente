@@ -23,6 +23,10 @@ class AccessAttempt
     {
         $pdo = Database::connection();
 
+        if (random_int(1, 20) === 1) {
+            self::cleanupExpired();
+        }
+
         $pdo->prepare('
             INSERT INTO tentativas_acesso (chave, tentativas, primeira_tentativa, ultima_tentativa)
             VALUES (:chave, 1, NOW(), NOW())
@@ -49,6 +53,13 @@ class AccessAttempt
             'max_attempts' => $maxAttempts,
             'decay' => $decayMinutes,
         ]);
+    }
+
+    public static function cleanupExpired(): void
+    {
+        Database::connection()
+            ->prepare("DELETE FROM tentativas_acesso WHERE ultima_tentativa < NOW() - INTERVAL 7 DAY")
+            ->execute();
     }
 
     public static function clear(string $key): void

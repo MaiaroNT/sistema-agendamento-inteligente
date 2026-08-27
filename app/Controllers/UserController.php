@@ -108,10 +108,18 @@ class UserController extends Controller
     {
         $password = trim($_POST['senha'] ?? '');
 
+        if ($password === '' && $passwordRequired) {
+            throw new RuntimeException('Informe uma senha para o novo usuário.');
+        }
+
+        if ($password !== '' && strlen($password) < 6) {
+            throw new RuntimeException('A senha deve ter pelo menos 6 caracteres.');
+        }
+
         $data = [
             'nome' => trim($_POST['nome'] ?? ''),
             'email' => normalize_email($_POST['email'] ?? '') ?? '',
-            'senha' => $password !== '' ? password_hash($password, PASSWORD_DEFAULT) : ($passwordRequired ? password_hash('123456', PASSWORD_DEFAULT) : ''),
+            'senha' => $password !== '' ? password_hash($password, PASSWORD_DEFAULT) : '',
             'perfil' => $_POST['perfil'] ?? 'atendente',
             'status' => $_POST['status'] ?? 'ativo',
         ];

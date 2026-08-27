@@ -12,6 +12,8 @@ class ReportController extends Controller
 {
     public function appointments(): void
     {
+        $viewMode = ($_GET['visualizacao'] ?? 'mes') === 'tudo' ? 'tudo' : 'mes';
+
         $filters = [
             'data_inicio' => nullable($_GET['data_inicio'] ?? ''),
             'data_fim' => nullable($_GET['data_fim'] ?? ''),
@@ -19,6 +21,11 @@ class ReportController extends Controller
             'especialidade_id' => nullable($_GET['especialidade_id'] ?? ''),
             'status' => nullable($_GET['status'] ?? ''),
         ];
+
+        if ($viewMode === 'mes' && !$filters['data_inicio'] && !$filters['data_fim']) {
+            $filters['data_inicio'] = date('Y-m-01');
+            $filters['data_fim'] = date('Y-m-d');
+        }
 
         $appointments = Report::appointments($filters);
 
@@ -41,6 +48,7 @@ class ReportController extends Controller
         $this->view('reports/appointments', [
             'title' => 'Relatório de Consultas',
             'filters' => $filters,
+            'viewMode' => $viewMode,
             'doctors' => Doctor::active(),
             'specialties' => Specialty::active(),
             'summary' => Report::appointmentSummary($filters),
@@ -56,6 +64,8 @@ class ReportController extends Controller
 
     public function waitlist(): void
     {
+        $viewMode = ($_GET['visualizacao'] ?? 'mes') === 'tudo' ? 'tudo' : 'mes';
+
         $filters = [
             'data_inicio' => nullable($_GET['data_inicio'] ?? ''),
             'data_fim' => nullable($_GET['data_fim'] ?? ''),
@@ -63,6 +73,11 @@ class ReportController extends Controller
             'status_fila' => nullable($_GET['status_fila'] ?? ''),
             'status_oferta' => nullable($_GET['status_oferta'] ?? ''),
         ];
+
+        if ($viewMode === 'mes' && !$filters['data_inicio'] && !$filters['data_fim']) {
+            $filters['data_inicio'] = date('Y-m-01');
+            $filters['data_fim'] = date('Y-m-d');
+        }
 
         $items = Report::waitlistItems($filters);
         $offers = Report::offers($filters);
@@ -108,6 +123,7 @@ class ReportController extends Controller
         $this->view('reports/waitlist', [
             'title' => 'Relatório de Fila de Espera',
             'filters' => $filters,
+            'viewMode' => $viewMode,
             'specialties' => Specialty::active(),
             'summary' => Report::waitlistSummary($filters),
             'items' => $items,
@@ -155,7 +171,7 @@ class ReportController extends Controller
         fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
         foreach ($rows as $row) {
-            fputcsv($output, $row, ';');
+            fputcsv($output, array_map('csv_safe_value', $row), ';');
         }
 
         fclose($output);
